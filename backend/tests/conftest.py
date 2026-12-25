@@ -1,13 +1,19 @@
 import os
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from alembic import command
 from twiggy.config import BACKEND_DIR
+from twiggy.core.accounts import ProfileData, create_user
+from twiggy.db import get_session
+from twiggy.main import create_app
+from twiggy.models import Diet
 from twiggy.seed import seed
 
 ADMIN_URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg:///postgres"))
@@ -46,3 +52,50 @@ def db(engine):
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture
+def client(db):
+    """An API client whose requests share the test's rolled-back session."""
+
+    def shared_session():
+        try:
+            yield db
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+
+    app = create_app()
+    app.dependency_overrides[get_session] = shared_session
+    return TestClient(app)
+
+
+@pytest.fixture
+def make_user(db):
+    def make(diet="nonveg", allergens=(), city="Bengaluru", budget=500):
+        profile = ProfileData(
+            address="12 Test Street",
+            city=city,
+            diet=Diet(diet),
+            allergens=list(allergens),
+            budget=budget,
+        )
+        return create_user(db, profile)
+
+    return make
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Controls the time that domain code sees."""
+    return FakeClock(monkeypatch)
+
+
+class FakeClock:
+    def __init__(self, monkeypatch):
+        self.now = datetime(2026, 12, 26, 13, 0, tzinfo=UTC)
+        monkeypatch.setattr("twiggy.core.clock.utc_now", lambda: self.now)
+
+    def advance(self, **duration):
+        self.now += timedelta(**duration)
