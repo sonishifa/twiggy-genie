@@ -1,0 +1,42 @@
+[project]
+name = "twiggy"
+version = "0.1.0"
+description = "Twiggy commerce API, MCP server and Genie agent"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20",
+    "argon2-cffi>=25.1",
+    "fastapi>=0.168",
+    "psycopg[binary]>=3.3",
+    "pydantic-settings>=2",
+    "sqlalchemy>=2.1",
+    "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["httpx2", "httpx", "pyright", "pytest>=9", "pytest-xdist", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["twiggy"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.pyright]
+include = ["twiggy", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
