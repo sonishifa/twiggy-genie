@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from twiggy.config import BACKEND_DIR
+from twiggy.core import lifecycle
 from twiggy.core.accounts import ProfileData, create_user, issue_token
 from twiggy.db import get_session
 from twiggy.main import create_app
@@ -123,3 +124,9 @@ def count_queries(db):
         yield statements
     finally:
         event.remove(connection, "before_cursor_execute", record)
+
+
+@pytest.fixture(autouse=True)
+def no_background_ticker(monkeypatch):
+    """Tests advance orders themselves instead of racing a thread."""
+    monkeypatch.setattr(lifecycle.ticker, "ensure_running", lambda: None)

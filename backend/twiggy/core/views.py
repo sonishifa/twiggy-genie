@@ -1,5 +1,8 @@
 """Response models shared by the REST API and the MCP server."""
 
+from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -66,3 +69,47 @@ class CartView(BaseModel):
     total: int
     eta_minutes: int | None
     warnings: list[str]
+
+
+class OrderItemView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    dish_id: str
+    name: str
+    price: int
+    quantity: int
+
+
+class OrderEventView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    status: str
+    occurred_at: datetime
+
+
+class OrderView(BaseModel):
+    id: str
+    status: str
+    can_cancel: bool
+    restaurant_name: str
+    items: list[OrderItemView]
+    total: int
+    address: str
+    eta_minutes: int
+    placed_at: datetime
+    events: list[OrderEventView]
+
+
+class Preview(BaseModel):
+    confirmation_id: str
+    expires_at: datetime
+    requires_second_confirmation: bool
+    address: str
+    cart: CartView
+
+
+class PlaceResult(BaseModel):
+    status: Literal["PLACED", "SECOND_CONFIRMATION_REQUIRED"]
+    message: str
+    order: OrderView | None = None
+    confirmation_id: str | None = None
