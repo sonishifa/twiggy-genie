@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg:///twiggy"
     data_dir: Path = BACKEND_DIR.parent / "data"
     trusted_proxy_hops: int = 0
+    # An entry may end in ":*" to allow any port.
+    allowed_hosts: list[str] = ["localhost:*", "127.0.0.1:*"]
+    allowed_origins: list[str] = ["http://localhost:*", "http://127.0.0.1:*"]
 
     placed_seconds: int = 30
     accepted_seconds: int = 30

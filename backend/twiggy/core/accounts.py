@@ -106,6 +106,10 @@ def log_in(session: Session, email: str, password: str) -> User:
     return user
 
 
+def get_user(session: Session, user_id: UUID) -> User:
+    return session.get_one(User, user_id, options=[joinedload(User.profile)])
+
+
 def update_profile(user: User, profile: ProfileData) -> Profile:
     for field, value in profile.model_dump().items():
         setattr(user.profile, field, value)

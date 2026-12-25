@@ -100,6 +100,10 @@ class OrderView(BaseModel):
     events: list[OrderEventView]
 
 
+class PastOrders(BaseModel):
+    orders: list[OrderView]
+
+
 class Preview(BaseModel):
     confirmation_id: str
     expires_at: datetime

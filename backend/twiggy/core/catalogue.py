@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from difflib import get_close_matches
+from typing import Annotated
 
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -37,18 +38,36 @@ _FILLER_WORDS = set(
 )
 
 
+DishQuery = Annotated[
+    str | None,
+    Field(max_length=200, description="Dish or restaurant name, such as 'paneer biryani'"),
+]
+Cuisine = Annotated[
+    str | None, Field(max_length=50, description="Such as Chinese, Biryani, Desserts or Healthy")
+]
+VegOnly = Annotated[bool, Field(description="Only vegetarian dishes")]
+MaxPrice = Annotated[int | None, Field(gt=0, description="Highest price of one dish, in ₹")]
+MinSpice = Annotated[
+    int | None, Field(ge=0, le=5, description="Mildest allowed: 0 none, 5 hottest")
+]
+MaxSpice = Annotated[
+    int | None, Field(ge=0, le=5, description="Hottest allowed: 0 none, 5 hottest")
+]
+MinRating = Annotated[float | None, Field(ge=0, le=5, description="Lowest restaurant rating")]
+MaxEta = Annotated[int | None, Field(gt=0, description="Longest delivery time, in minutes")]
+Limit = Annotated[int, Field(ge=1, le=20, description="Most restaurants to return")]
+
+
 class SearchFilters(BaseModel):
-    query: str | None = Field(default=None, max_length=200, description="Dish or restaurant name")
-    cuisine: str | None = Field(default=None, max_length=50)
-    veg_only: bool = False
-    max_price: int | None = Field(default=None, gt=0, description="Highest price of one dish, in ₹")
-    min_spice: int | None = Field(default=None, ge=0, le=5)
-    max_spice: int | None = Field(default=None, ge=0, le=5)
-    min_rating: float | None = Field(
-        default=None, ge=0, le=5, description="Lowest restaurant rating"
-    )
-    max_eta_minutes: int | None = Field(default=None, gt=0)
-    limit: int = Field(default=10, ge=1, le=20, description="Most restaurants to return")
+    query: DishQuery = None
+    cuisine: Cuisine = None
+    veg_only: VegOnly = False
+    max_price: MaxPrice = None
+    min_spice: MinSpice = None
+    max_spice: MaxSpice = None
+    min_rating: MinRating = None
+    max_eta_minutes: MaxEta = None
+    limit: Limit = 10
 
 
 def search(session: Session, user: User, filters: SearchFilters) -> SearchResult:

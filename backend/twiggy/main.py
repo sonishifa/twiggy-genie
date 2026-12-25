@@ -6,15 +6,18 @@ from fastapi import FastAPI
 from twiggy.api import auth, cart, catalogue, orders
 from twiggy.api.errors import domain_error_response
 from twiggy.api.rate_limit import RateLimits
+from twiggy.config import get_settings
 from twiggy.core import lifecycle
 from twiggy.core.errors import DomainError
+from twiggy.mcp_server.server import build_mcp, build_mcp_app
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Resume orders that were in progress when the server last stopped."""
     lifecycle.ticker.ensure_running()
-    yield
+    async with app.state.mcp.session_manager.run():
+        yield
 
 
 def create_app() -> FastAPI:
@@ -28,6 +31,8 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.state.mcp = build_mcp()
+    app.mount("/", build_mcp_app(app.state.mcp, get_settings()))
     return app
 
 

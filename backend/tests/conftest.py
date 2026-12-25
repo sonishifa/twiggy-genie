@@ -1,21 +1,26 @@
 import os
+import time
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from threading import Thread
 
+import httpx2
 import pytest
+import uvicorn
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, delete, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
-from twiggy.config import BACKEND_DIR
+from tests.mcp_support import connect
+from twiggy.config import BACKEND_DIR, get_settings
 from twiggy.core import lifecycle
 from twiggy.core.accounts import ProfileData, create_user, issue_token
-from twiggy.db import get_session
+from twiggy.db import get_engine, get_session
 from twiggy.main import create_app
-from twiggy.models import Diet, TokenKind
+from twiggy.models import Diet, TokenKind, User
 from twiggy.seed import seed
 
 ADMIN_URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg:///postgres"))
@@ -130,3 +135,53 @@ def count_queries(db):
 def no_background_ticker(monkeypatch):
     """Tests advance orders themselves instead of racing a thread."""
     monkeypatch.setattr(lifecycle.ticker, "ensure_running", lambda: None)
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture(scope="session")
+def server_url(engine):
+    """A real server on this worker's database, for tests that need true HTTP."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATABASE_URL", engine.url.render_as_string(hide_password=False))
+        get_settings.cache_clear()
+        get_engine.cache_clear()
+        server = uvicorn.Server(uvicorn.Config(create_app(), port=0, log_level="warning"))
+        thread = Thread(target=server.run, daemon=True)
+        thread.start()
+        while not server.started:
+            assert thread.is_alive()
+            time.sleep(0.01)
+        port = server.servers[0].sockets[0].getsockname()[1]
+        yield f"http://127.0.0.1:{port}"
+        server.should_exit = True
+        thread.join(5)
+        get_engine().dispose()
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+
+
+@pytest.fixture
+def live_server(server_url, engine):
+    """The real server, with every user it creates removed afterwards."""
+    yield server_url
+    with Session(engine) as session, session.begin():
+        session.execute(delete(User))
+
+
+@pytest.fixture
+def eval_token(live_server):
+    def create(diet="nonveg", allergens=(), city="Bengaluru", budget=500):
+        profile = {"diet": diet, "allergens": list(allergens), "city": city, "budget": budget}
+        return httpx2.post(f"{live_server}/api/eval/token", json=profile).json()["token"]
+
+    return create
+
+
+@pytest.fixture
+def mcp_user(live_server, eval_token):
+    """Connect to the MCP server as a new user with the given profile."""
+    return lambda **profile: connect(f"{live_server}/mcp", eval_token(**profile))
