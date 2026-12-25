@@ -1,5 +1,6 @@
 import re
 
+from twiggy.core.text import words
 from twiggy.models import Diet, Dish
 
 LABELLED_ALLERGENS = {"peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"}
@@ -15,7 +16,7 @@ _SYNONYMS = {
 }
 _LABELS_BY_WORD = (
     {label: [label] for label in LABELLED_ALLERGENS}
-    | {word: [label] for label, words in _SYNONYMS.items() for word in words.split()}
+    | {word: [label] for label, synonyms in _SYNONYMS.items() for word in synonyms.split()}
     | {"nut": ["peanut", "tree_nut"], "seafood": ["shellfish", "fish"]}
 )
 _SEPARATORS = re.compile(r"[,;/&+]|\band\b")
@@ -36,16 +37,11 @@ def normalise_allergens(raw: list[str]) -> list[str]:
 
 
 def _labels_for(entry: str) -> list[str]:
-    words = [_singular(word) for word in re.findall(r"[^\W_]+", entry)]
-    phrase = " ".join(words).replace("tree nut", "tree_nut")
+    phrase = " ".join(words(entry)).replace("tree nut", "tree_nut")
     if phrase in _NO_ALLERGY:
         return []
     known = [label for word in phrase.split() for label in _LABELS_BY_WORD.get(word, [])]
     return known or [phrase]
-
-
-def _singular(word: str) -> str:
-    return word[:-1] if word.endswith("s") and not word.endswith("ss") else word
 
 
 def diet_conflict(dish: Dish, diet: str) -> str | None:
@@ -75,3 +71,11 @@ def blocked_reasons(dish: Dish, diet: str, allergens: list[str]) -> list[str]:
 def unverifiable_allergens(allergens: list[str]) -> list[str]:
     """Allergens the dataset has no label for, so only dish names can be checked."""
     return [allergen for allergen in allergens if allergen not in LABELLED_ALLERGENS]
+
+
+def allergen_warnings(allergens: list[str]) -> list[str]:
+    return [
+        f"The menu has no '{allergen}' label, so only dish names were checked. "
+        "Ask the restaurant before ordering."
+        for allergen in unverifiable_allergens(allergens)
+    ]

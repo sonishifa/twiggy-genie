@@ -1,19 +1,20 @@
 import os
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
 from twiggy.config import BACKEND_DIR
-from twiggy.core.accounts import ProfileData, create_user
+from twiggy.core.accounts import ProfileData, create_user, issue_token
 from twiggy.db import get_session
 from twiggy.main import create_app
-from twiggy.models import Diet
+from twiggy.models import Diet, TokenKind
 from twiggy.seed import seed
 
 ADMIN_URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg:///postgres"))
@@ -99,3 +100,26 @@ class FakeClock:
 
     def advance(self, **duration):
         self.now += timedelta(**duration)
+
+
+@pytest.fixture
+def auth_headers(db):
+    def headers(user):
+        return {"Authorization": f"Bearer {issue_token(db, user.id, TokenKind.SESSION)}"}
+
+    return headers
+
+
+@contextmanager
+def count_queries(db):
+    statements = []
+
+    def record(_connection, _cursor, statement, *_):
+        statements.append(statement)
+
+    connection = db.connection()
+    event.listen(connection, "before_cursor_execute", record)
+    try:
+        yield statements
+    finally:
+        event.remove(connection, "before_cursor_execute", record)
