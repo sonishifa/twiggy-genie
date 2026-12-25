@@ -50,3 +50,19 @@ class Menu(BaseModel):
     restaurant: RestaurantView
     dishes: list[MenuDish]
     warnings: list[str]
+
+
+class CartLine(BaseModel):
+    dish_id: str
+    name: str
+    price: int
+    quantity: int
+    subtotal: int
+
+
+class CartView(BaseModel):
+    restaurant: RestaurantView | None
+    items: list[CartLine]
+    total: int
+    eta_minutes: int | None
+    warnings: list[str]
