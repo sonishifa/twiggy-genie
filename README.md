@@ -1,4 +1,4 @@
-# Twiggy Genie
+# <img src="frontend/app/icon.svg" alt="" height="32" align="absmiddle"> Twiggy Genie
 
 Order food in plain words, from Twiggy's own chat or from any AI assistant that supports MCP.
 Your diet, allergies and spending limits are enforced by code on every order, and nothing is
@@ -9,6 +9,7 @@ ordered until you say yes.
 | Website | https://twiggy-genie-tan.vercel.app |
 | API | https://twiggy-genie-api-1tpr.onrender.com |
 | MCP server | https://twiggy-genie-api-1tpr.onrender.com/mcp |
+| How it works | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 The API runs on a free server that sleeps when idle, so the first request can take about a minute.
 
