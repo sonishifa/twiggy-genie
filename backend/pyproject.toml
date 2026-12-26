@@ -37,7 +37,7 @@ ignore = ["SIM905"]
 extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.pyright]
-include = ["twiggy", "tests"]
+include = ["twiggy", "tests", "scripts"]
 venvPath = "."
 venv = ".venv"
 

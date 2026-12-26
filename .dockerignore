@@ -1,0 +1,9 @@
+*
+!data/*.json
+!backend
+backend/.venv
+backend/.env
+backend/tests
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
