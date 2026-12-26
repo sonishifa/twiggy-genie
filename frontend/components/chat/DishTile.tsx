@@ -29,6 +29,11 @@ export function DishTile({ dish, isBusy, onPick }: DishTileProps) {
         <span className="mt-1 block font-semibold">
           {rupees(dish.price)} · {dish.eta_minutes} min
         </span>
+        {dish.because_of && (
+          <span className="mt-1 block text-sm leading-tight text-mango">
+            Because you liked {dish.because_of}
+          </span>
+        )}
       </span>
     </button>
   );

@@ -361,3 +361,15 @@ def test_no_options_once_a_dish_is_in_the_cart(script, chat):
     search = ToolCall("search", "search_restaurants", {"query": "dosa"})
     script([search], [add(), PREVIEW], "One Mysore Masala Dosa.")
     assert chat().send("a dosa please").all("options") == []
+
+
+def test_picks_from_past_orders_are_offered_as_options(script, chat):
+    past = ToolCall("past", "get_past_orders", {})
+    llm = script([add(), PREVIEW], "Ready.", [past], "Try something new.")
+    user = chat()
+    user.send("a dosa please")
+    user.send("yes")
+    user.send("no peanuts please, suggest something for me")
+    [result] = tool_results(llm)[-1:]
+    picks = json.loads(result)["picked_for_you"]
+    assert picks and picks[0]["because_of"] == "Mysore Masala Dosa"

@@ -4,7 +4,10 @@ export type Cart = components["schemas"]["CartView"];
 export type CartLine = components["schemas"]["CartLine"];
 export type Order = components["schemas"]["OrderView"];
 export type Preview = components["schemas"]["Preview"];
-export type DishChoice = components["schemas"]["SuggestedDish"];
+export type DishChoice = components["schemas"]["SuggestedDish"] & {
+  /** The past dish that it was picked for. */
+  because_of?: string;
+};
 export type PlaceResult = components["schemas"]["PlaceResult"];
 
 export type OrderUpdate = { id: number; status: string; order: Order };
@@ -65,7 +68,8 @@ export type ChatAction =
   | { type: "received"; events: ChatEvent[] }
   | { type: "cart"; cart: Cart }
   | { type: "synced"; cart: Cart }
-  | { type: "opened"; cart: Cart; saved?: SavedChat };
+  | { type: "opened"; cart: Cart; saved?: SavedChat }
+  | { type: "restarted" };
 
 const STATUS_TEXT: Record<string, string> = {
   ACCEPTED: "was accepted",
@@ -113,6 +117,8 @@ export function chatReducer(chat: Chat, action: ChatAction): Chat {
         cart: action.cart,
         toConfirm: undefined,
       };
+    case "restarted":
+      return { ...newChat(), cart: chat.cart };
   }
 }
 

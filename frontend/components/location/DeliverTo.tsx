@@ -1,4 +1,4 @@
-import { type SubmitEvent, useState } from "react";
+import { type ReactNode, type SubmitEvent, useState } from "react";
 import { api } from "@/lib/api";
 import type { SavedProfile } from "@/lib/profile";
 import { useAction } from "@/lib/use-action";
@@ -14,6 +14,8 @@ type DeliverToProps = {
   hasCart: boolean;
   isBusy: boolean;
   onChange: (profile: SavedProfile) => void;
+  /** Shown at the end of the row. */
+  children?: ReactNode;
 };
 
 /** Shows where food will arrive, and lets people change it for this trip. */
@@ -22,6 +24,7 @@ export function DeliverTo({
   hasCart,
   isBusy,
   onChange,
+  children,
 }: DeliverToProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { error, isPending, run } = useAction();
@@ -46,18 +49,21 @@ export function DeliverTo({
 
   return (
     <div className="flex shrink-0 flex-col bg-jamun px-5 text-white md:px-8 md:pt-3">
-      <button
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-11 max-w-full items-center gap-2 self-start"
-      >
-        <Icon name="pin" className="size-6 text-mango" />
-        <span className="shrink-0">Deliver to</span>
-        <span className="truncate font-semibold">
-          {profile.address}, {profile.city}
-        </span>
-        <Icon name="down" className="size-5" />
-      </button>
+      <div className="flex items-center justify-between gap-4">
+        <button
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex min-h-11 min-w-0 items-center gap-2"
+        >
+          <Icon name="pin" className="size-6 text-mango" />
+          <span className="shrink-0">Deliver to</span>
+          <span className="truncate font-semibold">
+            {profile.address}, {profile.city}
+          </span>
+          <Icon name="down" className="size-5" />
+        </button>
+        {children}
+      </div>
       {isOpen && (
         <form
           onSubmit={submit}

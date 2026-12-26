@@ -27,6 +27,7 @@ from twiggy.core.catalogue import (
     VegOnly,
 )
 from twiggy.core.errors import DomainError
+from twiggy.core.recommendations import recommend
 from twiggy.core.usual import usual_dishes
 from twiggy.core.views import (
     CartView,
@@ -170,15 +171,17 @@ def cancel_order(order_id: Annotated[str, Field(description="The order to cancel
 
 def get_past_orders(
     restaurant: Annotated[str | None, Field(description="Only usual dishes from here")] = None,
+    avoid_allergens: AvoidAllergens = [],  # noqa: B006
 ) -> PastOrders:
-    """Show the user's usual dishes, most ordered first, and their latest orders.
+    """Show the user's usual dishes, new dishes picked for their taste, and their latest orders.
 
-    Use it for "my usual", optionally from one restaurant. A dish with a blocked_reason can no
-    longer be ordered.
+    Use it for "my usual", optionally from one restaurant, and for "suggest something for me". A
+    usual dish with a blocked_reason can no longer be ordered.
     """
     with signed_in() as (session, user):
         return PastOrders(
             usual=usual_dishes(session, user, restaurant),
+            picked_for_you=recommend(session, user, avoid_allergens),
             orders=orders.recent(session, user, limit=5),
         )
 

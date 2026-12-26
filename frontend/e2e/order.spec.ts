@@ -234,3 +234,28 @@ test("ordering the same again", async ({ page }) => {
   await cart(page).getByRole("button", { name: "Review order" }).click();
   await expect(confirmButton(page)).toBeVisible();
 });
+
+test("a new chat picks dishes from past orders", async ({ page }) => {
+  const picks = page.getByRole("region", { name: "Picked for you" });
+  const newChat = page.getByRole("button", { name: "New chat" });
+  await expect(
+    page.getByRole("region", { name: "Good right now" }),
+  ).toBeVisible();
+  await expect(picks).toBeHidden();
+  await expect(newChat).toBeHidden();
+
+  await say(page, "a dosa please");
+  await confirmButton(page).click();
+  // Later updates would open the chat again.
+  await expect(log(page)).toContainText("has been delivered", {
+    timeout: 14_000,
+  });
+  await newChat.click();
+  await expect(log(page)).toBeHidden();
+  await expect(picks).toContainText(`Because you liked ${DOSA}`);
+  await page.reload();
+  await expect(picks).toBeVisible();
+
+  await picks.getByRole("listitem").first().getByRole("button").click();
+  await expect(log(page)).toBeVisible();
+});

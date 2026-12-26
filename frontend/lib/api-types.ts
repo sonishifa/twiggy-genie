@@ -964,6 +964,24 @@ export interface components {
       /** Events */
       events: components["schemas"]["OrderEventView"][];
     };
+    /**
+     * PickedDish
+     * @description A new dish, with the past one that it is most like.
+     */
+    PickedDish: {
+      /** Dish Id */
+      dish_id: string;
+      /** Name */
+      name: string;
+      /** Restaurant Name */
+      restaurant_name: string;
+      /** Price */
+      price: number;
+      /** Eta Minutes */
+      eta_minutes: number;
+      /** Because Of */
+      because_of: string;
+    };
     /** Place */
     Place: {
       /** Address */
@@ -1167,6 +1185,8 @@ export interface components {
       weather: components["schemas"]["Weather"] | null;
       /** Dishes */
       dishes: components["schemas"]["SuggestedDish"][];
+      /** Picked */
+      picked: components["schemas"]["PickedDish"][];
     };
     /** TokenResponse */
     TokenResponse: {

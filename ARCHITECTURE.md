@@ -80,6 +80,20 @@ MCP server directly.
 Orders move by a fixed timetable, from placed to delivered in three minutes. Status is worked out from
 the clock, so a restart loses nothing. The rider on the map is simulated and follows a real road.
 
+## Picked for you
+
+New dishes are picked in two steps, in `core/recommendations.py`:
+
+1. **Rules choose what is possible.** Only open restaurants in the user's city, and dishes that fit
+   their diet, allergies and budget, are considered.
+2. **A taste model puts those in order.** `core/taste.py` turns each dish into a TF-IDF vector of its
+   name, cuisine, spice, price and diet. A person's taste is the average of what they ordered, where
+   an order counts half as much every 30 days. The closest dishes score highest, helped by rating,
+   delivery time, the time of day and the weather. Dishes too much like an earlier pick lose points.
+
+A pick must share a cuisine or a telling word, such as "paneer", with a past dish, so the reason shown
+is always true. Someone with no orders gets only the suggestions for the time and weather.
+
 ## Trade-offs
 
 | Choice | Why | Cost |
@@ -88,5 +102,6 @@ the clock, so a restart loses nothing. The rider on the map is simulated and fol
 | Genie uses MCP like an outsider | One set of tools to build, test and trust | A few milliseconds per call |
 | One backend process | Rate limits, live updates and the order job need no Redis | More servers would need shared storage for these |
 | Free models with switching | No cost | Replies are sometimes slow, and wording varies |
+| Taste from the user's own orders | Works from the first order, and needs no other people's data | Cannot say "people like you also ordered" |
 | Simulated orders | The whole journey fits in a demo | Nothing is really delivered |
 | Over the usual budget is a warning | The profile budget is a guide; a limit given for an order is enforced | The user must read the warning |

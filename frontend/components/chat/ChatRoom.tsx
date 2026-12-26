@@ -4,9 +4,9 @@ import { useChat } from "@/lib/use-chat";
 import { DeliverTo } from "../location/DeliverTo";
 import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
-import { Composer } from "./Composer";
 import { Checkout } from "./Checkout";
 import { CheckoutCard } from "./CheckoutCard";
+import { Composer } from "./Composer";
 import { Conversation } from "./Conversation";
 import { Hero } from "./Hero";
 import { Suggestions } from "./Suggestions";
@@ -25,6 +25,7 @@ export function ChatRoom({
   const {
     chat,
     send,
+    startNewChat,
     cartError,
     isCartBusy,
     changeQuantity,
@@ -62,7 +63,17 @@ export function ChatRoom({
             onProfileChange(changed);
             loadCart();
           }}
-        />
+        >
+          {!isNew && (
+            <button
+              disabled={isBusy}
+              onClick={startNewChat}
+              className="min-h-11 shrink-0 font-semibold text-mango disabled:opacity-60"
+            >
+              New chat
+            </button>
+          )}
+        </DeliverTo>
         {isNew ? (
           <Hero name={profile.name.split(" ")[0]} />
         ) : (

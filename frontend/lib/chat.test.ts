@@ -204,3 +204,15 @@ test("dishes to choose from follow the reply that offers them", () => {
     { kind: "options", dishes: [dish] },
   ]);
 });
+
+test("a new chat forgets the conversation and keeps the cart", () => {
+  const chat = after(
+    { type: "conversation", data: { id: "old" } },
+    { type: "preview", data: PREVIEW },
+    { type: "done", data: {} },
+  );
+  expect(chatReducer(chat, { type: "restarted" })).toEqual({
+    ...newChat(),
+    cart: CART,
+  });
+});

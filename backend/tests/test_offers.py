@@ -84,3 +84,11 @@ def test_a_restaurant_named_once_covers_the_whole_list():
 
 def test_a_search_that_found_nothing_offers_nothing():
     assert names([{"restaurants": [], "eliminated_by": "query"}], "Sorry, no prawn curry") == []
+
+
+def test_personal_picks_are_offered_with_their_reason():
+    pick = {"dish_id": "1", "name": "Dal", "restaurant_name": "Tadka 1", "price": 1}
+    pick |= {"eta_minutes": 1, "because_of": "Kadai Paneer"}
+    past = {"usual": [], "orders": [], "picked_for_you": [pick]}
+    [offer] = offered_dishes([past], "How about Dal?")
+    assert offer.model_dump() == pick

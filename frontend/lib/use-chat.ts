@@ -71,6 +71,11 @@ export function useChat(firstMessage?: string) {
     }
   }
 
+  const startNewChat = () => {
+    sessionStorage.removeItem(STORAGE_KEY);
+    dispatch({ type: "restarted" });
+  };
+
   const changeQuantity = (line: CartLine, quantity: number) =>
     run(async () => {
       const body = { quantity, member_id: line.member_id };
@@ -119,6 +124,7 @@ export function useChat(firstMessage?: string) {
   return {
     chat,
     send,
+    startNewChat,
     cartError,
     isCartBusy,
     changeQuantity,

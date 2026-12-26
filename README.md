@@ -66,7 +66,7 @@ Cursor and other clients that read an `mcpServers` file:
 | `preview_order` | Checks everything again and returns a confirmation id |
 | `place_order` | Orders, using that confirmation id. Above ₹2,000 it asks for a second one |
 | `track_order`, `cancel_order` | Follow an order, or cancel it before cooking starts |
-| `get_past_orders` | Past orders and the user's usual dishes |
+| `get_past_orders` | Past orders, the user's usual dishes, and new ones picked for their taste |
 
 ## What you can do
 
@@ -80,6 +80,8 @@ Cursor and other clients that read an `mcpServers` file:
 - **Order together**: share a link, and each friend adds dishes checked against their own diet and
   allergies. Only the host can place the order.
 - **Follow the delivery** on a live map, from the kitchen to the door.
+- **See new dishes picked for your taste**, each with its reason, such as "Because you liked Kadai
+  Paneer". They come from your own past orders and always fit your diet, allergies and budget.
 - **Get suggestions** that suit the time of day and the weather, or ask for "my usual".
 
 ## Results
@@ -90,22 +92,23 @@ result.
 
 | Measure | Result |
 | --- | --- |
-| Requests passed | 45 of 45 |
+| Requests passed | 44 of 45 |
 | Broken limits (diet, allergens, budget, consent) | 0 |
 | Tool calls per request | 3.1 |
-| Reply time, median | 2.5 s |
-| Reply time, 95th percentile | 15.3 s |
-| Tokens per request | 12,917 |
+| Reply time, median | 2.8 s |
+| Reply time, 95th percentile | 11.3 s |
+| Tokens per request | 14,019 |
 | Cost | ₹0, on free tiers |
-| Model errors, retried | 10 |
-| Model calls | gemini:gemini-3.5-flash-lite (81), gemini:gemini-3.1-flash-lite (67), groq:openai/gpt-oss-120b (15), groq:qwen/qwen3.8-27b (10) |
+| Model errors, retried | 26 |
+| Model calls | gemini:gemini-3.1-flash-lite (147), groq:openai/gpt-oss-120b (17), groq:qwen/qwen3.8-27b (14), gemini:gemini-3.5-flash-lite (2) |
 
-The [full table](evals/results/2026-12-26-205614.md) lists every request and what was ordered.
+The [full table](evals/results/2026-12-26-225403.md) lists every request and what was ordered.
 
 Food, prices and confirmations are graded from the cart and order data. Only questions and refusals
 are judged from Genie's words, by matching phrases. Every conversation is saved in
 [evals/results](evals/results). A conversation cut off by a busy free model is started again, and those
-errors are counted above.
+errors are counted above. The one request that did not pass, "jain food, gluten free" in Pune, was cut
+off this way five times, so no order was made.
 
 ## Run it on your computer
 
@@ -165,6 +168,8 @@ The browser tests start their own servers and use a scripted AI model, so they n
   only be checked against dish names. Twiggy warns when that happens.
 - **Free AI models have daily limits.** Genie switches between five models when one is busy, and
   allows 60 messages per person per day.
+- **Picks learn from dish details and your own orders**, not from what other people order, as there
+  is no such data yet. For the same reason, their accuracy has not been measured.
 - **Dish photos show the kind of dish**, not the restaurant's own plate.
 
 ## Services and credits

@@ -119,8 +119,23 @@ class UsualDish(BaseModel):
     blocked_reason: str | None
 
 
+class SuggestedDish(BaseModel):
+    dish_id: str
+    name: str
+    restaurant_name: str
+    price: int
+    eta_minutes: int
+
+
+class PickedDish(SuggestedDish):
+    """A new dish, with the past one that it is most like."""
+
+    because_of: str
+
+
 class PastOrders(BaseModel):
     usual: list[UsualDish]
+    picked_for_you: list[PickedDish]
     orders: list[OrderView]
 
 

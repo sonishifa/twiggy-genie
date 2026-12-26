@@ -29,6 +29,17 @@ export function Suggestions({ onPick }: { onPick: (text: string) => void }) {
 
   return (
     <div className="flex flex-col gap-5 pt-2 pb-5">
+      {moment && moment.picked.length > 0 && (
+        <section aria-label="Picked for you">
+          <h2 className="text-2xl">Picked for you</h2>
+          <p className="mb-3 text-muted">New dishes, based on your orders</p>
+          <DishTiles
+            label="Dishes picked for you"
+            dishes={moment.picked}
+            onPick={onPick}
+          />
+        </section>
+      )}
       {moment && <MomentDishes moment={moment} onPick={onPick} />}
       <ul className="flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (

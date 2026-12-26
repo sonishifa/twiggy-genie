@@ -1,5 +1,5 @@
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from difflib import get_close_matches
 from typing import Annotated
 
@@ -25,6 +25,7 @@ from twiggy.core.views import (
     RestaurantMatch,
     RestaurantView,
     SearchResult,
+    SuggestedDish,
 )
 from twiggy.models import Dish, GroupMember, Profile, Restaurant, User
 
@@ -101,12 +102,15 @@ def search(session: Session, user: User, filters: SearchFilters) -> SearchResult
     )
 
 
-def allowed_dishes(session: Session, profile: Profile) -> list[Dish]:
+def allowed_dishes(
+    session: Session, profile: Profile, avoid_allergens: Sequence[str] = ()
+) -> list[Dish]:
     """Everything this person can order now, best first."""
+    allergens = [*profile.allergens, *normalise_allergens(avoid_allergens)]
     allowed = [
         dish
         for dish in _open_dishes_in(session, profile.city)
-        if not blocked_reasons(dish, profile.diet, profile.allergens)
+        if not blocked_reasons(dish, profile.diet, allergens)
     ]
     return _best_first(allowed, profile)
 
@@ -155,6 +159,16 @@ def dish_eta(dish: Dish, profile: Profile) -> int:
     restaurant = dish.restaurant
     return eta_minutes(
         dish.prep_minutes, (restaurant.lat, restaurant.lng), (profile.lat, profile.lng)
+    )
+
+
+def suggested_dish(dish: Dish, profile: Profile) -> SuggestedDish:
+    return SuggestedDish(
+        dish_id=dish.id,
+        name=dish.name,
+        restaurant_name=dish.restaurant.name,
+        price=dish.price,
+        eta_minutes=dish_eta(dish, profile),
     )
 
 

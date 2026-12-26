@@ -18,8 +18,8 @@ from twiggy.core.errors import DomainError
 from twiggy.core.orders import SECOND_CONFIRMATION_ABOVE
 
 MAX_TOOL_CALLS = 8
-CHECKS_ALLERGENS = {"search_restaurants", "add_to_cart", "preview_order"}
-FINDS_DISHES = {"search_restaurants", "get_menu"}
+CHECKS_ALLERGENS = {"search_restaurants", "add_to_cart", "preview_order", "get_past_orders"}
+FINDS_DISHES = {"search_restaurants", "get_menu", "get_past_orders"}
 RETURNS_CART = {"add_to_cart", "update_cart_item", "view_cart"}
 CHANGES_CART = {"add_to_cart", "update_cart_item"}
 NEEDS_NEW_PREVIEW = {"CART_CHANGED", "CONFIRMATION_EXPIRED"}

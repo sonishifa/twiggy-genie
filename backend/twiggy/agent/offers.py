@@ -4,27 +4,31 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-from twiggy.core.suggestions import SuggestedDish
+from twiggy.core.text import dish_kind
+from twiggy.core.views import PickedDish, SuggestedDish
 
 MOST_OFFERS = 4
 
 
 def offered_dishes(results: list[dict[str, Any]], reply: str) -> list[SuggestedDish]:
-    """Dishes from search and menu results that the reply names, in the reply's order."""
+    """Dishes from tool results that the reply names, in the reply's order."""
     dishes = [dish for result in results for dish in _dishes_in(result)]
-    names = {_without_size(dish) for dish in dishes}
+    names = {dish_kind(dish.name).lower() for dish in dishes}
     text = reply.lower()
     offers = {}
     for line in text.splitlines():
         for name in _names_in(line, names):
-            same_dish = [dish for dish in dishes if _without_size(dish) == name]
+            same_dish = [dish for dish in dishes if dish_kind(dish.name).lower() == name]
             best = max(same_dish, key=lambda dish: _closeness(dish, line, text))
             offers[best.dish_id] = best
     return list(offers.values())[:MOST_OFFERS]
 
 
 def _dishes_in(result: dict[str, Any]) -> Iterator[SuggestedDish]:
-    """A search has several restaurants. A menu has one, with dishes the user may not order."""
+    """From a search, a menu or past orders. A menu has dishes the user may not order."""
+    if "picked_for_you" in result:
+        yield from map(PickedDish.model_validate, result["picked_for_you"])
+        return
     is_menu = "restaurant" in result
     menu = [{**result["restaurant"], "dishes": result["dishes"]}] if is_menu else []
     for restaurant in menu or result["restaurants"]:
@@ -37,10 +41,6 @@ def _dishes_in(result: dict[str, Any]) -> Iterator[SuggestedDish]:
                     price=dish["price"],
                     eta_minutes=dish["eta_minutes"],
                 )
-
-
-def _without_size(dish: SuggestedDish) -> str:
-    return dish.name.split(" (")[0].lower()
 
 
 def _names_in(line: str, names: set[str]) -> list[str]:

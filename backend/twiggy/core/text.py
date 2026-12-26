@@ -50,5 +50,10 @@ def words(text: str) -> list[str]:
     return [_singular(word) for word in re.findall(r"[^\W_]+", romanise(text).lower())]
 
 
+def dish_kind(name: str) -> str:
+    """A dish's name without its size, so "Masala Dosa (Large)" becomes "Masala Dosa"."""
+    return name.split(" (")[0]
+
+
 def _singular(word: str) -> str:
     return word[:-1] if word.endswith("s") and not word.endswith("ss") else word
