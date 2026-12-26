@@ -236,6 +236,8 @@ class Conversation(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = owned_by("users.id", index=True)
+    # The preview the user was last asked about. Only a yes in the next message uses it.
+    pending_confirmation_id: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     messages: Mapped[list["Message"]] = relationship(order_by="Message.id")
@@ -248,7 +250,7 @@ class Message(Base):
     conversation_id: Mapped[UUID] = owned_by("conversations.id", index=True)
     role: Mapped[str]
     content: Mapped[dict[str, Any]]
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
 
 
 class GroupSession(Base):

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 import httpx2
+from anyio import sleep
 from openai import APIError, APIStatusError, AsyncOpenAI
 
 from twiggy.config import Settings
@@ -20,7 +21,8 @@ BASE_URLS = {
 RATE_LIMIT_REST = 60
 OUTAGE_REST = 10
 MISCONFIGURED_REST = 600
-TIMEOUT = httpx2.Timeout(15, connect=5)
+LONGEST_WAIT = 10
+TIMEOUT = httpx2.Timeout(8, connect=5)
 # Gemini signs its tool calls and accepts this value for calls made by other models.
 UNSIGNED_CALL = {"google": {"thought_signature": "skip_thought_signature_validator"}}
 
@@ -151,7 +153,7 @@ class ChatModel:
 
 
 class LLMRouter:
-    """Uses the first available model and rests the ones that fail."""
+    """Uses the first available model, rests the ones that fail and waits out short rests."""
 
     def __init__(self, models: Sequence[TargetedLLM]):
         self.models = models
@@ -160,26 +162,39 @@ class LLMRouter:
     async def stream(
         self, messages: Sequence[Message], tools: Sequence[Message]
     ) -> AsyncIterator[LLMEvent]:
-        for model in self.models:
-            if self._is_resting(model.target):
-                continue
-            answered = False
-            try:
-                async for event in model.stream(messages, tools):
-                    answered = True
-                    yield event
-                return
-            except ModelUnavailableError as error:
-                logger.warning("%s is unavailable: %s", model.target, error)
-                rest = timedelta(seconds=error.retry_after)
-                self._resting_until[model.target] = clock.utc_now() + rest
-                if answered:
-                    raise DomainError(
-                        "LLM_INTERRUPTED", "The reply was cut off. Your cart is safe; try again."
-                    ) from error
-        raise DomainError(
-            "LLM_UNAVAILABLE", "Genie is busy right now. Your cart is safe; try again in a minute."
-        )
+        give_up_at = clock.utc_now() + timedelta(seconds=LONGEST_WAIT)
+        while True:
+            for model in self.models:
+                if self._is_resting(model.target):
+                    continue
+                answered = False
+                try:
+                    async for event in model.stream(messages, tools):
+                        answered = True
+                        yield event
+                    return
+                except ModelUnavailableError as error:
+                    self._rest(model.target, error)
+                    if answered:
+                        raise DomainError(
+                            "LLM_INTERRUPTED",
+                            "The reply was cut off. Your cart is safe; try again.",
+                        ) from error
+            await self._wait_for_a_model(give_up_at)
+
+    def _rest(self, target: LLMTarget, error: ModelUnavailableError) -> None:
+        logger.warning("%s is unavailable: %s", target, error)
+        self._resting_until[target] = clock.utc_now() + timedelta(seconds=error.retry_after)
+
+    async def _wait_for_a_model(self, give_up_at: datetime) -> None:
+        now = clock.utc_now()
+        back_at = min(self._resting_until.values(), default=now)
+        if not now < back_at <= give_up_at:
+            raise DomainError(
+                "LLM_UNAVAILABLE",
+                "Genie is busy right now. Your cart is safe; try again in a minute.",
+            )
+        await sleep((back_at - now).total_seconds())
 
     def _is_resting(self, target: LLMTarget) -> bool:
         until = self._resting_until.get(target)

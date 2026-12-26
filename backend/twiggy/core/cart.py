@@ -1,9 +1,16 @@
+from collections.abc import Sequence
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from twiggy.core.catalogue import dish_eta, restaurant_view
 from twiggy.core.errors import DomainError
-from twiggy.core.safety import allergen_conflicts, allergen_warnings, diet_conflict
+from twiggy.core.safety import (
+    allergen_conflicts,
+    allergen_warnings,
+    diet_conflict,
+    normalise_allergens,
+)
 from twiggy.core.views import CartLine, CartView
 from twiggy.models import MAX_QUANTITY, Cart, CartItem, Dish, Profile, User
 
@@ -13,12 +20,17 @@ def view(session: Session, user: User) -> CartView:
 
 
 def add_item(
-    session: Session, user: User, dish_id: str, quantity: int = 1, replace_cart: bool = False
+    session: Session,
+    user: User,
+    dish_id: str,
+    quantity: int = 1,
+    replace_cart: bool = False,
+    avoid_allergens: Sequence[str] = (),
 ) -> CartView:
     dish = session.get(Dish, dish_id, options=[joinedload(Dish.restaurant)])
     if dish is None:
         raise DomainError("NOT_FOUND", f"There is no dish {dish_id}")
-    check_orderable(dish, user.profile)
+    check_orderable(dish, user.profile, avoid_allergens)
     _check_quantity(quantity)
 
     cart = load_cart(session, user, lock=True)
@@ -95,16 +107,17 @@ def cart_view(cart: Cart, profile: Profile) -> CartView:
     )
 
 
-def check_orderable(dish: Dish, profile: Profile) -> None:
+def check_orderable(dish: Dish, profile: Profile, avoid_allergens: Sequence[str] = ()) -> None:
     """The single gate every dish passes before it is carted, previewed or ordered."""
     restaurant = dish.restaurant
+    allergens = [*profile.allergens, *normalise_allergens(avoid_allergens)]
     if restaurant.city != profile.city:
         raise DomainError(
             "WRONG_CITY", f"{restaurant.name} is in {restaurant.city}, not {profile.city}"
         )
     if not restaurant.is_open:
         raise DomainError("RESTAURANT_CLOSED", f"{restaurant.name} is closed")
-    if conflicts := allergen_conflicts(dish, profile.allergens):
+    if conflicts := allergen_conflicts(dish, allergens):
         raise DomainError("ALLERGEN_CONFLICT", f"{dish.name}: {', '.join(conflicts)}")
     if conflict := diet_conflict(dish, profile.diet):
         raise DomainError("DIET_CONFLICT", f"{dish.name}: {conflict}")

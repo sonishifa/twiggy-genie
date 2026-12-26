@@ -1,4 +1,5 @@
 import re
+from collections.abc import Sequence
 
 from twiggy.core.text import words
 from twiggy.models import Diet, Dish
@@ -30,7 +31,12 @@ _ALLOWED_VEG_TYPES = {
 }
 
 
-def normalise_allergens(raw: list[str]) -> list[str]:
+def allergens_named_by(word: str) -> list[str]:
+    """Dataset labels for one singular word, such as "milk" or "nut"."""
+    return _LABELS_BY_WORD.get(word, [])
+
+
+def normalise_allergens(raw: Sequence[str]) -> list[str]:
     """Map what people type to dataset labels, keeping anything unrecognised."""
     entries = [part for text in raw for part in _SEPARATORS.split(text.lower())]
     return list(dict.fromkeys(label for entry in entries for label in _labels_for(entry)))
@@ -40,7 +46,7 @@ def _labels_for(entry: str) -> list[str]:
     phrase = " ".join(words(entry)).replace("tree nut", "tree_nut")
     if phrase in _NO_ALLERGY:
         return []
-    known = [label for word in phrase.split() for label in _LABELS_BY_WORD.get(word, [])]
+    known = [label for word in phrase.split() for label in allergens_named_by(word)]
     return known or [phrase]
 
 

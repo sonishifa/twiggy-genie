@@ -64,6 +64,20 @@ async def test_a_model_is_never_switched_after_text_was_shown():
     assert backup.requests == []
 
 
+async def test_a_short_rest_is_waited_out(clock, monkeypatch):
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+        clock.advance(seconds=seconds)
+
+    monkeypatch.setattr("twiggy.agent.llm.sleep", sleep)
+    slow = FakeLLM([ModelUnavailableError("limit reached", retry_after=60)])
+    quick = FakeLLM([ModelUnavailableError("limit reached", retry_after=4), "back"])
+    assert text_of(await collect(LLMRouter([slow, quick]))) == "back"
+    assert waits == [4]
+
+
 async def test_all_models_unavailable():
     models = [FakeLLM([ModelUnavailableError("busy", retry_after=60)]) for _ in range(2)]
     router = LLMRouter(models)

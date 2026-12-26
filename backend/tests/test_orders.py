@@ -113,6 +113,12 @@ def test_an_allergy_added_after_carting_blocks_preview_and_place(db, make_user):
     assert order_count(db) == 0
 
 
+def test_an_allergy_mentioned_after_carting_blocks_the_preview(db, make_user):
+    user = make_user()
+    add_item(db, user, NUT_DISH)
+    assert_refused(db, "ALLERGEN_CONFLICT", lambda: preview(db, user, avoid_allergens=["nuts"]))
+
+
 def test_exactly_2000_needs_one_confirmation(db, shopper):
     db.get(Dish, DISH).price = 2000
     db.flush()

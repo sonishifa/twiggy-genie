@@ -29,6 +29,10 @@ class Settings(BaseSettings):
         "openrouter:z-ai/glm-5.3:free",
     ]
 
+    # Counted over the last 24 hours, to protect the free LLM allowance.
+    chat_messages_per_user: int = 60
+    chat_messages_overall: int = 1000
+
     placed_seconds: int = 30
     accepted_seconds: int = 30
     preparing_seconds: int = 60

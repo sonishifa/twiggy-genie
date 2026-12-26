@@ -1,6 +1,7 @@
 import hashlib
 import json
 import secrets
+from collections.abc import Sequence
 from datetime import timedelta
 
 from sqlalchemy import Select, select, update
@@ -27,9 +28,14 @@ CONFIRMATION_LIFETIME = timedelta(minutes=10)
 RECENT_ORDERS = 20
 
 
-def preview(session: Session, user: User, max_total: int | None = None) -> Preview:
+def preview(
+    session: Session,
+    user: User,
+    max_total: int | None = None,
+    avoid_allergens: Sequence[str] = (),
+) -> Preview:
     cart = load_cart(session, user)
-    _check_cart(cart, user.profile)
+    _check_cart(cart, user.profile, avoid_allergens)
     shown = cart_view(cart, user.profile)
     if max_total is not None and shown.total > max_total:
         raise DomainError(
@@ -98,11 +104,11 @@ def cancel(session: Session, user: User, order_id: str) -> OrderView:
     return _order_view(order)
 
 
-def _check_cart(cart: Cart, profile: Profile) -> None:
+def _check_cart(cart: Cart, profile: Profile, avoid_allergens: Sequence[str] = ()) -> None:
     if not cart.items:
         raise DomainError("EMPTY_CART", "The cart is empty")
     for item in cart.items:
-        check_orderable(item.dish, profile)
+        check_orderable(item.dish, profile, avoid_allergens)
 
 
 def _fingerprint(cart: Cart, profile: Profile) -> str:

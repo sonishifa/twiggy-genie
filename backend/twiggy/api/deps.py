@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends
@@ -29,11 +30,18 @@ def get_raw_token(
 RawToken = Annotated[str, Depends(get_raw_token)]
 
 
-def get_current_user(session: SessionDep, raw_token: RawToken) -> User:
-    user = resolve_token(session, raw_token, {TokenKind.SESSION, TokenKind.EVAL})
-    if user is None:
-        raise DomainError("UNAUTHENTICATED", "This token is invalid or has expired")
-    return user
+def user_with_token(*kinds: TokenKind) -> Callable[[Session, str], User]:
+    def get_user(session: SessionDep, raw_token: RawToken) -> User:
+        user = resolve_token(session, raw_token, set(kinds))
+        if user is None:
+            raise DomainError("UNAUTHENTICATED", "This token is invalid or has expired")
+        return user
+
+    return get_user
 
 
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[User, Depends(user_with_token(TokenKind.SESSION, TokenKind.EVAL))]
+# Browsers stream directly from this server, so they use a short-lived token.
+StreamingUser = Annotated[
+    User, Depends(user_with_token(TokenKind.STREAM, TokenKind.SESSION, TokenKind.EVAL))
+]

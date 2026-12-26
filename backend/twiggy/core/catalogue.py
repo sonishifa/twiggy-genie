@@ -2,7 +2,7 @@ from collections.abc import Callable
 from difflib import get_close_matches
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, contains_eager, selectinload
 
@@ -13,6 +13,7 @@ from twiggy.core.safety import (
     allergen_warnings,
     blocked_reasons,
     diet_conflict,
+    normalise_allergens,
 )
 from twiggy.core.text import words
 from twiggy.core.views import (
@@ -55,6 +56,14 @@ MaxSpice = Annotated[
 ]
 MinRating = Annotated[float | None, Field(ge=0, le=5, description="Lowest restaurant rating")]
 MaxEta = Annotated[int | None, Field(gt=0, description="Longest delivery time, in minutes")]
+AvoidAllergens = Annotated[
+    list[str],
+    AfterValidator(normalise_allergens),
+    Field(
+        max_length=20,
+        description="Allergens the user mentioned in this chat. Profile allergens always apply.",
+    ),
+]
 Limit = Annotated[int, Field(ge=1, le=20, description="Most restaurants to return")]
 
 
@@ -67,15 +76,17 @@ class SearchFilters(BaseModel):
     max_spice: MaxSpice = None
     min_rating: MinRating = None
     max_eta_minutes: MaxEta = None
+    avoid_allergens: AvoidAllergens = []
     limit: Limit = 10
 
 
 def search(session: Session, user: User, filters: SearchFilters) -> SearchResult:
     """Find dishes this user can safely eat from open restaurants in their city."""
     profile = user.profile
+    allergens = [*profile.allergens, *filters.avoid_allergens]
     dishes = _open_dishes_in(session, profile.city)
     eliminated_by = None
-    for name, matches in _filter_steps(filters, profile, dishes):
+    for name, matches in _filter_steps(filters, profile, allergens, dishes):
         remaining = [dish for dish in dishes if matches(dish)]
         if dishes and not remaining:
             eliminated_by = name
@@ -85,7 +96,7 @@ def search(session: Session, user: User, filters: SearchFilters) -> SearchResult
     return SearchResult(
         restaurants=_group_by_restaurant(dishes, profile)[: filters.limit],
         eliminated_by=eliminated_by,
-        warnings=allergen_warnings(profile.allergens),
+        warnings=allergen_warnings(allergens),
     )
 
 
@@ -145,7 +156,9 @@ def _open_dishes_in(session: Session, city: str) -> list[Dish]:
 FilterStep = tuple[str, Callable[[Dish], bool]]
 
 
-def _filter_steps(filters: SearchFilters, profile: Profile, dishes: list[Dish]) -> list[FilterStep]:
+def _filter_steps(
+    filters: SearchFilters, profile: Profile, allergens: list[str], dishes: list[Dish]
+) -> list[FilterStep]:
     """The requested filters in order, ending with the ones that always apply."""
     steps: list[FilterStep] = []
     min_spice = filters.min_spice
@@ -170,7 +183,7 @@ def _filter_steps(filters: SearchFilters, profile: Profile, dishes: list[Dish]) 
     if (max_eta := filters.max_eta_minutes) is not None:
         steps.append(("max_eta_minutes", lambda dish: dish_eta(dish, profile) <= max_eta))
     steps.append(("diet", lambda dish: diet_conflict(dish, profile.diet) is None))
-    steps.append(("allergens", lambda dish: not allergen_conflicts(dish, profile.allergens)))
+    steps.append(("allergens", lambda dish: not allergen_conflicts(dish, allergens)))
     return steps
 
 

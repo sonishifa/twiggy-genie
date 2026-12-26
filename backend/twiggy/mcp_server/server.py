@@ -13,6 +13,7 @@ from starlette.applications import Starlette
 from twiggy.config import Settings
 from twiggy.core import cart, catalogue, orders
 from twiggy.core.catalogue import (
+    AvoidAllergens,
     Cuisine,
     DishQuery,
     Limit,
@@ -60,6 +61,7 @@ def search_restaurants(
     max_spice: MaxSpice = None,
     min_rating: MinRating = None,
     max_eta_minutes: MaxEta = None,
+    avoid_allergens: AvoidAllergens = [],  # noqa: B006
     limit: Limit = 5,
 ) -> SearchResult:
     """Find dishes the user can safely eat, from open restaurants in their city.
@@ -76,6 +78,7 @@ def search_restaurants(
         max_spice=max_spice,
         min_rating=min_rating,
         max_eta_minutes=max_eta_minutes,
+        avoid_allergens=avoid_allergens,
         limit=limit,
     )
     with signed_in() as (session, user):
@@ -95,10 +98,11 @@ def add_to_cart(
         bool,
         Field(description="Empty a cart from another restaurant first. Ask the user before this."),
     ] = False,
+    avoid_allergens: AvoidAllergens = [],  # noqa: B006
 ) -> CartView:
     """Add a dish. Refused if it breaks the user's diet or allergies, or its restaurant is shut."""
     with signed_in() as (session, user):
-        return cart.add_item(session, user, dish_id, quantity, replace_cart)
+        return cart.add_item(session, user, dish_id, quantity, replace_cart, avoid_allergens)
 
 
 def update_cart_item(
@@ -121,13 +125,14 @@ def preview_order(
         int | None,
         Field(description="The spending limit the user gave for this order, in ₹, if any"),
     ] = None,
+    avoid_allergens: AvoidAllergens = [],  # noqa: B006
 ) -> Preview:
     """Check the cart and get the confirmation id that place_order needs. Orders nothing.
 
     Show the user the items, total, address, delivery time and warnings, then wait for their yes.
     """
     with signed_in() as (session, user):
-        return orders.preview(session, user, max_total)
+        return orders.preview(session, user, max_total, avoid_allergens)
 
 
 def place_order(

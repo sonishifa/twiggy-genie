@@ -3,6 +3,7 @@ import time
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from threading import Thread
+from types import SimpleNamespace
 
 import httpx2
 import pytest
@@ -143,20 +144,21 @@ def anyio_backend():
 
 
 @pytest.fixture(scope="session")
-def server_url(engine):
+def server(engine):
     """A real server on this worker's database, for tests that need true HTTP."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("DATABASE_URL", engine.url.render_as_string(hide_password=False))
         get_settings.cache_clear()
         get_engine.cache_clear()
-        server = uvicorn.Server(uvicorn.Config(create_app(), port=0, log_level="warning"))
+        app = create_app()
+        server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="warning"))
         thread = Thread(target=server.run, daemon=True)
         thread.start()
         while not server.started:
             assert thread.is_alive()
             time.sleep(0.01)
         port = server.servers[0].sockets[0].getsockname()[1]
-        yield f"http://127.0.0.1:{port}"
+        yield SimpleNamespace(app=app, url=f"http://127.0.0.1:{port}")
         server.should_exit = True
         thread.join(5)
         get_engine().dispose()
@@ -165,9 +167,9 @@ def server_url(engine):
 
 
 @pytest.fixture
-def live_server(server_url, engine):
+def live_server(server, engine):
     """The real server, with every user it creates removed afterwards."""
-    yield server_url
+    yield server.url
     with Session(engine) as session, session.begin():
         session.execute(delete(User))
 

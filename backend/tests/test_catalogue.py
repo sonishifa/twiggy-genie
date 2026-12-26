@@ -113,6 +113,12 @@ def test_unverifiable_allergen_is_warned_about(db, make_user):
     assert any("fish" in warning for warning in result.warnings)
 
 
+def test_allergens_can_be_avoided_for_one_search(db, make_user):
+    dishes = found_dishes(search(db, make_user(), SearchFilters(avoid_allergens=["Milk"])))
+    assert dishes
+    assert all("dairy" not in dish.allergens for dish in dishes)
+
+
 def test_menu_lists_every_dish_and_explains_blocks(db, make_user):
     result = menu(db, make_user("veg"), "R001")
     assert len(result.dishes) == 25

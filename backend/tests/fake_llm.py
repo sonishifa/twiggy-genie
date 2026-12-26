@@ -14,9 +14,11 @@ class FakeLLM:
     def __init__(self, script):
         self.target = LLMTarget(provider="fake", model=f"scripted-{next(self._numbers)}")
         self.requests = []
+        self.tools = []
         self._script = iter(script)
 
     async def stream(self, messages, tools):
+        self.tools = [tool["function"] for tool in tools]
         self.requests.append([dict(message) for message in messages])
         entry = next(self._script)
         for step in entry if isinstance(entry, list) else [entry]:
