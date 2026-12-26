@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -13,9 +13,21 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg:///twiggy"
     data_dir: Path = BACKEND_DIR.parent / "data"
     trusted_proxy_hops: int = 0
-    # An entry may end in ":*" to allow any port.
-    allowed_hosts: list[str] = ["localhost:*", "127.0.0.1:*"]
+    # Public addresses of this server. Local ones always work.
+    allowed_hosts: list[str] = []
     allowed_origins: list[str] = ["http://localhost:*", "http://127.0.0.1:*"]
+
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    # Tried in order, each written as provider:model.
+    llm_targets: list[str] = [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.1-flash-lite",
+        "groq:openai/gpt-oss-120b",
+        "groq:qwen/qwen3.8-27b",
+        "openrouter:z-ai/glm-5.3:free",
+    ]
 
     placed_seconds: int = 30
     accepted_seconds: int = 30

@@ -194,12 +194,17 @@ def build_mcp() -> MCPServer:
     return server
 
 
+def accepted_hosts(settings: Settings) -> list[str]:
+    """Genie connects locally, so local addresses are accepted alongside the public ones."""
+    return ["localhost:*", "127.0.0.1:*", *settings.allowed_hosts]
+
+
 def build_mcp_app(server: MCPServer, settings: Settings) -> Starlette:
     """Stateless, so clients keep working across server restarts."""
     return server.streamable_http_app(
         stateless_http=True,
         transport_security=TransportSecuritySettings(
-            allowed_hosts=settings.allowed_hosts, allowed_origins=settings.allowed_origins
+            allowed_hosts=accepted_hosts(settings), allowed_origins=settings.allowed_origins
         ),
     )
 
