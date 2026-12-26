@@ -6,7 +6,7 @@ WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY backend ./
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev && .venv/bin/python -m compileall -q twiggy alembic
 
 FROM python:3.12-slim
 RUN useradd --create-home twiggy
@@ -15,4 +15,4 @@ COPY --chown=twiggy --from=build /app/backend ./
 COPY --chown=twiggy data ../data
 ENV PATH="/app/backend/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER twiggy
-CMD ["./scripts/start.sh"]
+CMD ["python", "-m", "twiggy.start"]

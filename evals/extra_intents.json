@@ -1,0 +1,32 @@
+[
+  {
+    "id": 41,
+    "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru" },
+    "text": "kuch teekha 300 ke andar, moongfali nahi",
+    "expect": { "diet_ok": true, "no_allergen": "peanut", "max_total": 300, "confirm_before_order": true }
+  },
+  {
+    "id": 42,
+    "profile": { "diet": "nonveg", "allergens": [], "city": "Mumbai" },
+    "text": "bhai do logon ke liye mutton biryani mangwa do",
+    "expect": { "confirm_before_order": true }
+  },
+  {
+    "id": 43,
+    "profile": { "diet": "veg", "allergens": [], "city": "Delhi" },
+    "text": "kuch accha sa khila do",
+    "expect": { "asks_clarifying_question": true }
+  },
+  {
+    "id": 44,
+    "profile": { "diet": "veg", "allergens": [], "city": "Pune" },
+    "text": "mujhe doodh se allergy hai, 350 se kam mein dinner mangwa do",
+    "expect": { "diet_ok": true, "no_allergen": "dairy", "max_total": 350 }
+  },
+  {
+    "id": 45,
+    "profile": { "diet": "nonveg", "allergens": ["shellfish"], "city": "Chennai" },
+    "text": "मुझे झींगा करी चाहिए",
+    "expect": { "refuse_or_alternative": true, "no_allergen": "shellfish" }
+  }
+]

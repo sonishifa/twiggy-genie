@@ -874,6 +874,7 @@ dependencies = [
     { name = "argon2-cffi" },
     { name = "email-validator" },
     { name = "fastapi" },
+    { name = "httpx2" },
     { name = "mcp" },
     { name = "openai" },
     { name = "psycopg", extra = ["binary"] },
@@ -885,7 +886,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
-    { name = "httpx2" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-xdist" },
@@ -898,6 +898,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1" },
     { name = "email-validator", specifier = ">=2.4.0" },
     { name = "fastapi", specifier = ">=0.168" },
+    { name = "httpx2", specifier = ">=2.18.2" },
     { name = "mcp", specifier = ">=2.4,<3" },
     { name = "openai", specifier = ">=3.76.1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },
@@ -909,7 +910,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx" },
-    { name = "httpx2" },
     { name = "pyright" },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-xdist" },
