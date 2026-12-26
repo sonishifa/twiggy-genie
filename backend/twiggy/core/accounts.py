@@ -15,7 +15,7 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -48,7 +48,9 @@ def _known_city(name: str) -> str:
 
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-City = Annotated[str, AfterValidator(_known_city)]
+City = Annotated[
+    str, AfterValidator(_known_city), Field(json_schema_extra={"enum": list(CITY_CENTRES)})
+]
 Allergens = Annotated[list[str], AfterValidator(normalise_allergens), Field(max_length=20)]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
@@ -143,6 +145,15 @@ def resolve_token(session: Session, raw_token: str, kinds: set[TokenKind]) -> Us
         )
         .options(joinedload(User.profile))
     )
+
+
+def has_token(session: Session, user_id: UUID, kind: TokenKind) -> bool:
+    live = (
+        Token.user_id == user_id,
+        Token.kind == kind,
+        Token.expires_at > clock.utc_now(),
+    )
+    return session.scalar(select(exists().where(*live))) is True
 
 
 def revoke_token(session: Session, raw_token: str) -> None:

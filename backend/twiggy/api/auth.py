@@ -8,6 +8,7 @@ from twiggy.core.accounts import (
     ProfileData,
     Text,
     create_user,
+    has_token,
     issue_token,
     log_in,
     revoke_token,
@@ -36,6 +37,10 @@ class EvalProfile(ProfileData):
 
 class TokenResponse(BaseModel):
     token: str
+
+
+class TokenStatus(BaseModel):
+    active: bool
 
 
 @router.post("/auth/signup", status_code=201)
@@ -67,6 +72,11 @@ def read_profile(user: CurrentUser) -> ProfileData:
 @router.put("/profile")
 def replace_profile(body: ProfileData, user: CurrentUser) -> ProfileData:
     return ProfileData.model_validate(update_profile(user, body))
+
+
+@router.get("/tokens/mcp")
+def read_mcp_token_status(user: CurrentUser, session: SessionDep) -> TokenStatus:
+    return TokenStatus(active=has_token(session, user.id, TokenKind.MCP))
 
 
 @router.post("/tokens/mcp", status_code=201)

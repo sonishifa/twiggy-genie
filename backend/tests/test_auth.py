@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import select
 
 from twiggy.core.accounts import issue_token
+from twiggy.core.cities import CITY_CENTRES
 from twiggy.models import Token, TokenKind, User
 
 PASSWORD = "correct horse battery"
@@ -113,6 +114,22 @@ def test_a_new_mcp_token_replaces_the_old_one(client, db, session_token):
 
     client.delete("/api/tokens/mcp", headers=bearer(session_token))
     assert db.scalars(mcp_tokens).all() == []
+
+
+def test_the_profile_page_can_tell_whether_an_mcp_token_exists(client, session_token):
+    def is_active():
+        return client.get("/api/tokens/mcp", headers=bearer(session_token)).json()["active"]
+
+    assert not is_active()
+    client.post("/api/tokens/mcp", headers=bearer(session_token))
+    assert is_active()
+    client.delete("/api/tokens/mcp", headers=bearer(session_token))
+    assert not is_active()
+
+
+def test_the_schema_lists_the_cities(client):
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+    assert schemas["ProfileData"]["properties"]["city"]["enum"] == list(CITY_CENTRES)
 
 
 def test_eval_token_matches_the_brief(client):
