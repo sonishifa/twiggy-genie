@@ -1,15 +1,37 @@
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from twiggy.api.rate_limit import RateLimits, get_client_ip, get_rate_limits
 from twiggy.core.accounts import resolve_token
 from twiggy.core.errors import DomainError
-from twiggy.db import get_session
+from twiggy.db import MAX_CONNECTIONS, get_engine
 from twiggy.models import TokenKind, User
+
+# The rest stay free for Genie and MCP tools, which take a connection without queueing here.
+MAX_REQUESTS_USING_DATABASE = MAX_CONNECTIONS - 5
+
+
+async def wait_for_database(request: Request) -> AsyncIterator[None]:
+    """Queue without holding a thread.
+
+    Requests hold a connection between threads, so if waiting ones took every thread, those
+    holding connections could never finish.
+    """
+    async with request.app.state.database_queue:
+        yield
+
+
+def get_session(
+    _: Annotated[None, Depends(wait_for_database, scope="function")],
+) -> Iterator[Session]:
+    """One transaction: commits on success, rolls back on any error."""
+    with Session(get_engine()) as session, session.begin():
+        yield session
+
 
 # Function scope commits before the response is sent, so clients can rely on it.
 SessionDep = Annotated[Session, Depends(get_session, scope="function")]

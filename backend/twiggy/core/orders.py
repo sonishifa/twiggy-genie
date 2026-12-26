@@ -3,14 +3,22 @@ import json
 import secrets
 from collections.abc import Sequence
 from datetime import timedelta
+from uuid import UUID
 
-from sqlalchemy import Select, select, update
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from twiggy.core import clock, lifecycle
 from twiggy.core.cart import cart_view, check_orderable, load_cart
 from twiggy.core.errors import DomainError
-from twiggy.core.views import OrderEventView, OrderItemView, OrderView, PlaceResult, Preview
+from twiggy.core.views import (
+    OrderEventView,
+    OrderItemView,
+    OrderUpdate,
+    OrderView,
+    PlaceResult,
+    Preview,
+)
 from twiggy.db import run_after_commit
 from twiggy.models import (
     Cart,
@@ -26,6 +34,11 @@ from twiggy.models import (
 SECOND_CONFIRMATION_ABOVE = 2000
 CONFIRMATION_LIFETIME = timedelta(minutes=10)
 RECENT_ORDERS = 20
+_ORDER_DETAILS = (
+    joinedload(Order.restaurant),
+    selectinload(Order.items),
+    selectinload(Order.events),
+)
 
 
 def preview(
@@ -84,12 +97,32 @@ def track(session: Session, user: User, order_id: str | None = None) -> OrderVie
     return _order_view(_load_current_order(session, user, order_id))
 
 
-def recent(session: Session, user: User) -> list[OrderView]:
-    orders = session.scalars(_orders_of(user).limit(RECENT_ORDERS).with_for_update(of=Order)).all()
+def recent(session: Session, user: User, limit: int = RECENT_ORDERS) -> list[OrderView]:
+    orders = session.scalars(_orders_of(user).limit(limit).with_for_update(of=Order)).all()
     now = clock.utc_now()
     for order in orders:
         lifecycle.advance(order, now)
     return [_order_view(order) for order in orders]
+
+
+def latest_update_id(session: Session, user_id: UUID) -> int:
+    newest = select(func.max(OrderEvent.id)).join(Order).where(Order.user_id == user_id)
+    return session.scalar(newest) or 0
+
+
+def updates_after(session: Session, user_id: UUID, update_id: int) -> list[OrderUpdate]:
+    """Status changes the user has not seen yet, oldest first."""
+    rows = session.execute(
+        select(OrderEvent, Order)
+        .join(Order)
+        .where(Order.user_id == user_id, OrderEvent.id > update_id)
+        .order_by(OrderEvent.id)
+        .options(*_ORDER_DETAILS)
+    )
+    return [
+        OrderUpdate(id=event.id, status=event.status, order=_order_view(order))
+        for event, order in rows
+    ]
 
 
 def cancel(session: Session, user: User, order_id: str) -> OrderView:
@@ -98,8 +131,7 @@ def cancel(session: Session, user: User, order_id: str) -> OrderView:
         raise DomainError(
             "NOT_CANCELLABLE", f"This order is {order.status} and can no longer be cancelled"
         )
-    order.status = OrderStatus.CANCELLED
-    order.events.append(OrderEvent(status=order.status, occurred_at=clock.utc_now()))
+    lifecycle.record(order, OrderStatus.CANCELLED, clock.utc_now())
     session.flush()
     return _order_view(order)
 
@@ -169,7 +201,6 @@ def _create_order(session: Session, user: User, cart: Cart, total: int) -> Order
         id=f"TW{secrets.token_hex(5).upper()}",
         user_id=user.id,
         restaurant=cart.restaurant,
-        status=OrderStatus.PLACED,
         total=total,
         address=user.profile.address,
         eta_minutes=cart_view(cart, user.profile).eta_minutes,
@@ -183,9 +214,9 @@ def _create_order(session: Session, user: User, cart: Cart, total: int) -> Order
             )
             for item in cart.items
         ],
-        events=[OrderEvent(status=OrderStatus.PLACED, occurred_at=now)],
     )
     session.add(order)
+    lifecycle.record(order, OrderStatus.PLACED, now)
     cart.items.clear()
     cart.restaurant = None
     session.flush()
@@ -197,9 +228,7 @@ def _orders_of(user: User) -> Select[Order]:
         select(Order)
         .where(Order.user_id == user.id)
         .order_by(Order.placed_at.desc())
-        .options(
-            joinedload(Order.restaurant), selectinload(Order.items), selectinload(Order.events)
-        )
+        .options(*_ORDER_DETAILS)
     )
 
 

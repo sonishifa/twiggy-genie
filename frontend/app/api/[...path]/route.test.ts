@@ -76,6 +76,8 @@ test.each([
   "profile/extra",
   "auth/login/..%2f..%2fdocs",
   "chat",
+  "cart/items/..%2f..",
+  "orders/a/b",
 ])("%s is not forwarded", async (path) => {
   const response = await POST(request("POST", path));
   expect(response.status).toBe(404);

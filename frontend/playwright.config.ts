@@ -20,10 +20,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `createdb ${DATABASE}; uv run sh scripts/start.sh`,
+      command: `createdb ${DATABASE}; uv run sh -c "alembic upgrade head && python -m twiggy.seed && uvicorn tests.browser_app:app --port ${new URL(BACKEND).port}"`,
       cwd: "../backend",
       env: {
-        PORT: new URL(BACKEND).port,
+        PLACED_SECONDS: "4",
+        ACCEPTED_SECONDS: "4",
+        PREPARING_SECONDS: "1",
+        OUT_FOR_DELIVERY_SECONDS: "1",
         DATABASE_URL:
           process.env.E2E_DATABASE_URL ?? `postgresql:///${DATABASE}`,
       },

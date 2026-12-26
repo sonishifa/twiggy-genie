@@ -16,10 +16,11 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from tests.mcp_support import connect
+from twiggy.api.deps import get_session
 from twiggy.config import BACKEND_DIR, get_settings
 from twiggy.core import lifecycle
 from twiggy.core.accounts import ProfileData, create_user, issue_token
-from twiggy.db import get_engine, get_session
+from twiggy.db import get_engine
 from twiggy.main import create_app
 from twiggy.models import Diet, TokenKind, User
 from twiggy.seed import seed

@@ -49,6 +49,7 @@ class ChatEvent:
         "cart",
         "preview",
         "order",
+        "confirm_again",
         "error",
         "done",
     ]
@@ -164,7 +165,9 @@ class Turn:
             async for event in self._say(reply):
                 yield event
         else:
-            await run_sync(set_pending, self._conversation_id, result["confirmation_id"])
+            confirmation_id = result["confirmation_id"]
+            await run_sync(set_pending, self._conversation_id, confirmation_id)
+            yield ChatEvent("confirm_again", {"confirmation_id": confirmation_id})
             reply = (
                 f"This order is above ₹{SECOND_CONFIRMATION_ABOVE:,}, so I need one more **yes** "
                 "before I place it."

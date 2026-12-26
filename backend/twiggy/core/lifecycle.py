@@ -5,11 +5,12 @@ from datetime import datetime, timedelta
 from threading import Lock, Thread
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from twiggy.config import get_settings
 from twiggy.core import clock
-from twiggy.db import get_engine
+from twiggy.core.order_feed import OrderFeed
+from twiggy.db import get_engine, run_after_commit
 from twiggy.models import Order, OrderEvent, OrderStatus
 
 FINAL_STATUSES = {OrderStatus.DELIVERED, OrderStatus.CANCELLED}
@@ -17,6 +18,9 @@ CANCELLABLE_STATUSES = {OrderStatus.PLACED, OrderStatus.ACCEPTED}
 TICK_SECONDS = 1
 
 logger = logging.getLogger(__name__)
+
+
+order_feed = OrderFeed()
 
 
 def _stage_starts() -> list[tuple[OrderStatus, timedelta]]:
@@ -34,20 +38,24 @@ def _stage_starts() -> list[tuple[OrderStatus, timedelta]]:
     ]
 
 
-def advance(order: Order, now: datetime) -> list[OrderEvent]:
-    """Move an order through every stage it has reached and record each one."""
+def record(order: Order, status: OrderStatus, occurred_at: datetime) -> None:
+    """The only way an order changes status, so its owner is always told."""
+    order.status = status
+    order.events.append(OrderEvent(status=status, occurred_at=occurred_at))
+    session = object_session(order)
+    assert session is not None
+    user_id = order.user_id
+    run_after_commit(session, lambda: order_feed.notify(user_id))
+
+
+def advance(order: Order, now: datetime) -> None:
+    """Move an order through every stage it has reached."""
     if order.status in FINAL_STATUSES:
-        return []
+        return
     recorded = {event.status for event in order.events}
-    new_events = [
-        OrderEvent(status=status, occurred_at=order.placed_at + start)
-        for status, start in _stage_starts()
-        if status not in recorded and order.placed_at + start <= now
-    ]
-    if new_events:
-        order.events.extend(new_events)
-        order.status = new_events[-1].status
-    return new_events
+    for status, start in _stage_starts():
+        if status not in recorded and order.placed_at + start <= now:
+            record(order, status, order.placed_at + start)
 
 
 def advance_active_orders(session: Session) -> int:

@@ -1,0 +1,86 @@
+import Link from "next/link";
+import type { Chat, ChatEntry } from "@/lib/chat";
+import { rupees } from "@/lib/format";
+import { secondaryButton } from "../ui/button";
+import { BoldText } from "./BoldText";
+import { ToolTrace } from "./ToolTrace";
+
+export function Conversation({
+  chat,
+  onRetry,
+}: {
+  chat: Chat;
+  onRetry: (text: string) => void;
+}) {
+  const { entries, isReplying } = chat;
+  const lastQuestion = entries.findLast((entry) => entry.kind === "user");
+  const canRetry = !isReplying && entries.at(-1)?.kind === "error";
+
+  return (
+    // A reversed column keeps the newest message in view as it grows.
+    <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
+      <div
+        role="log"
+        aria-busy={isReplying}
+        className="mt-auto flex flex-col gap-3 py-2"
+      >
+        {entries.map((entry, index) => (
+          <Entry key={index} entry={entry} />
+        ))}
+        {isReplying && (
+          <p className="animate-pulse text-muted">Genie is on it…</p>
+        )}
+        {canRetry && lastQuestion && (
+          <button
+            className={`${secondaryButton} self-start`}
+            onClick={() => onRetry(lastQuestion.text)}
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Entry({ entry }: { entry: ChatEntry }) {
+  switch (entry.kind) {
+    case "user":
+      return (
+        <p className="max-w-[85%] self-end rounded-2xl bg-leaf px-4 py-3 wrap-anywhere whitespace-pre-wrap text-white">
+          {entry.text}
+        </p>
+      );
+    case "genie":
+      return (
+        <p className="max-w-[85%] self-start rounded-2xl bg-mist px-4 py-3 wrap-anywhere whitespace-pre-wrap">
+          <BoldText>{entry.text.trim()}</BoldText>
+        </p>
+      );
+    case "tool":
+      return <ToolTrace entry={entry} />;
+    case "order":
+      return (
+        <div className="self-start rounded-2xl bg-mango px-4 py-3">
+          <p className="font-semibold">
+            Order placed · {rupees(entry.order.total)}
+          </p>
+          <p>
+            {entry.order.restaurant_name}, in about {entry.order.eta_minutes}{" "}
+            minutes.{" "}
+            <Link href="/orders" className="font-semibold underline">
+              Track it
+            </Link>
+          </p>
+        </div>
+      );
+    case "status":
+      return (
+        <p className="self-start border-l-4 border-mango pl-3 font-semibold">
+          {entry.text}
+        </p>
+      );
+    case "error":
+      return <p className="font-medium text-chilli">{entry.text}</p>;
+  }
+}

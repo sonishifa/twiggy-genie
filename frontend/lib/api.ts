@@ -22,15 +22,19 @@ export async function api<T = void>(
     headers: { "content-type": "application/json" },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  const data = await response.json().catch(() => undefined);
-  if (!response.ok) throw toApiError(data);
-  return data;
+  if (!response.ok) throw await readError(response);
+  return response.json().catch(() => undefined);
 }
 
-function toApiError(data?: {
+type ErrorBody = {
   error?: { code: string; message: string };
   detail?: { loc: string[]; msg: string }[];
-}) {
+};
+
+export async function readError(response: Response) {
+  const data: ErrorBody | undefined = await response
+    .json()
+    .catch(() => undefined);
   if (data?.error) return new ApiError(data.error.code, data.error.message);
   if (data?.detail?.[0])
     return new ApiError("INVALID_INPUT", describeInvalidField(data.detail[0]));

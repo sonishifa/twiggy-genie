@@ -1,0 +1,36 @@
+"""The real app with a scripted Genie, for the website's browser tests."""
+
+from twiggy.agent.llm import TextDelta, ToolCall
+from twiggy.core.errors import DomainError
+from twiggy.main import create_app
+
+
+def add(quantity):
+    return ToolCall("add", "add_to_cart", {"dish_id": "D0001", "quantity": quantity})
+
+
+PREVIEW = ToolCall("preview", "preview_order", {})
+SCRIPTS = {
+    "a dosa please": [add(1), PREVIEW, "One **dosa** for you."],
+    "six dosas": [add(6), PREVIEW, "Six dosas for you."],
+    "show me code": ["<img src=x onerror=alert(1)> is just text."],
+    "fail": [DomainError("LLM_UNAVAILABLE", "Genie is busy right now. Your cart is safe.")],
+}
+
+
+class ScriptedLLM:
+    async def stream(self, messages, tools):
+        last_user = max(i for i, message in enumerate(messages) if message["role"] == "user")
+        replies = [m for m in messages[last_user:] if m["role"] == "assistant"]
+        step = SCRIPTS[messages[last_user]["content"]][len(replies)]
+        if isinstance(step, Exception):
+            raise step
+        if isinstance(step, ToolCall):
+            yield step
+        else:
+            for word in step.split(" "):
+                yield TextDelta(f"{word} ")
+
+
+app = create_app()
+app.state.genie.llm = ScriptedLLM()

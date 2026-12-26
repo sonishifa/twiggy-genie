@@ -1,23 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
-
-const PASSWORD = "correct horse battery";
-
-async function signUp(page: Page) {
-  const email = `${randomUUID()}@example.com`;
-  await page.goto("/signup");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByLabel("Name").fill("Asha");
-  await page.getByLabel("Delivery address").fill("12 MG Road");
-  await page.getByLabel("City").selectOption("Pune");
-  await page.getByLabel("Diet").selectOption("Vegetarian");
-  await page.getByLabel("Peanuts").check();
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/profile");
-  await expect(page.getByLabel("Name")).toHaveValue("Asha");
-  return email;
-}
+import { expect, test } from "@playwright/test";
+import { PASSWORD, signUp } from "./sign-up";
 
 test("logged-out visitors are sent to log in", async ({ page, context }) => {
   await page.goto("/profile");
@@ -67,6 +49,7 @@ test("a password never reaches the address bar", async ({ browser }) => {
 
 test("profile changes are kept", async ({ page }) => {
   await signUp(page);
+  await page.goto("/profile");
   await expect(page.getByLabel("Peanuts")).toBeChecked();
   await page.getByLabel("City").selectOption("Mumbai");
   await page.getByLabel("Eggs").check();
@@ -88,6 +71,7 @@ test("an assistant token is shown once and can be revoked", async ({
   request,
 }) => {
   await signUp(page);
+  await page.goto("/profile");
   await page.getByRole("button", { name: "Create token" }).click();
   await expect(page.getByText("It won't be shown again")).toBeVisible();
   const token = await page.locator("code").first().innerText();
@@ -131,5 +115,5 @@ test("logging out and back in", async ({ page }) => {
 
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByLabel("Name")).toHaveValue("Asha");
+  await expect(page).toHaveURL("/chat");
 });

@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import httpx2
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ from tests.fake_llm import FakeLLM
 from twiggy.agent.llm import LLMRouter, ModelUnavailableError, ToolCall, Usage
 from twiggy.config import get_settings
 from twiggy.core.accounts import issue_token, resolve_token
+from twiggy.main import create_app
 from twiggy.models import Order, TokenKind
 
 DISH = "D0001"
@@ -304,3 +306,31 @@ def test_the_model_never_sees_the_closing_line_it_might_copy(script, chat):
     user.send("a dosa")
     user.send("what is in it")
     assert "Nothing is ordered yet" not in json.dumps(llm.requests[-1])
+
+
+def test_a_large_order_offers_the_second_confirmation(script, chat):
+    script([add(quantity=6), PREVIEW], "Six dosas.")
+    user = chat()
+    user.send("six dosas")
+    assert user.send("yes").all("confirm_again")[0]["confirmation_id"]
+
+
+@pytest.mark.parametrize(
+    ("origin", "allowed"),
+    [
+        ("https://site.example", True),
+        ("http://localhost:3000", True),
+        ("https://evil.example", False),
+        ("https://site.example.evil.example", False),
+    ],
+)
+def test_only_our_site_can_chat_from_a_browser(monkeypatch, origin, allowed):
+    origins = ["https://site.example", "http://localhost:*"]
+    monkeypatch.setattr(get_settings(), "allowed_origins", origins)
+    headers = {
+        "Origin": origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "authorization,content-type",
+    }
+    reply = TestClient(create_app()).options("/api/chat", headers=headers)
+    assert reply.headers.get("access-control-allow-origin") == (origin if allowed else None)

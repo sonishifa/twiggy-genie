@@ -8,4 +8,6 @@ export function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/profile/:path*"] };
+export const config = {
+  matcher: ["/chat/:path*", "/orders/:path*", "/profile/:path*"],
+};

@@ -10,7 +10,7 @@ import { ErrorMessage } from "./ui/ErrorMessage";
 export function LoginForm() {
   const { error, isPending, onSubmit } = useSubmit(async (form) => {
     await api("auth/login", { method: "POST", body: Object.fromEntries(form) });
-    startFresh("/profile");
+    startFresh("/chat");
   });
 
   return (

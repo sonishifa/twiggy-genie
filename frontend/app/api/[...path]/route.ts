@@ -3,12 +3,13 @@ import { callBackend } from "@/lib/backend";
 import { SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/session";
 
 const ISSUES_SESSION = new Set(["auth/signup", "auth/login"]);
-const FORWARDED = new Set([
-  ...ISSUES_SESSION,
-  "auth/logout",
-  "profile",
-  "tokens/mcp",
-]);
+const FORWARDED = [
+  /^auth\/(signup|login|logout)$/,
+  /^profile$/,
+  /^tokens\/(mcp|stream)$/,
+  /^cart(\/items\/\w+)?$/,
+  /^orders(\/preview|\/\w+\/cancel)?$/,
+];
 
 /**
  * Forwards browser requests to the backend. The session token stays in an
@@ -17,7 +18,7 @@ const FORWARDED = new Set([
 async function forward(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const path = pathname.replace("/api/", "");
-  if (!FORWARDED.has(path))
+  if (!FORWARDED.some((allowed) => allowed.test(path)))
     return failure(404, "NOT_FOUND", "There is nothing here.");
   if (request.method !== "GET" && !isSameSite(request)) {
     return failure(403, "WRONG_ORIGIN", "This request came from another site.");

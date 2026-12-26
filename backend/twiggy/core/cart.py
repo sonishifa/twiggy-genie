@@ -135,7 +135,7 @@ def _find_line(cart: Cart, dish_id: str) -> CartItem | None:
 def _warnings(cart: Cart, profile: Profile, total: int) -> list[str]:
     warnings = allergen_warnings(profile.allergens)
     if total > profile.budget:
-        warnings.append(f"The total of ₹{total} is over your usual budget of ₹{profile.budget}")
+        warnings.append(f"The total of ₹{total:,} is over your usual budget of ₹{profile.budget:,}")
     for item in cart.items:
         try:
             check_orderable(item.dish, profile)

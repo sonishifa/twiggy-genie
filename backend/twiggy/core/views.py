@@ -100,7 +100,23 @@ class OrderView(BaseModel):
     events: list[OrderEventView]
 
 
+class OrderUpdate(BaseModel):
+    id: int
+    status: str
+    order: OrderView
+
+
+class UsualDish(BaseModel):
+    dish_id: str
+    name: str
+    restaurant_name: str
+    price: int
+    times_ordered: int
+    blocked_reason: str | None
+
+
 class PastOrders(BaseModel):
+    usual: list[UsualDish]
     orders: list[OrderView]
 
 

@@ -17,7 +17,7 @@ export function SignupForm() {
       profile: profileFromForm(form),
     };
     await api("auth/signup", { method: "POST", body });
-    startFresh("/profile");
+    startFresh("/chat");
   });
 
   return (

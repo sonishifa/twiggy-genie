@@ -8,10 +8,9 @@ from pydantic import BaseModel, StringConstraints
 
 from twiggy.agent.conversations import open_conversation
 from twiggy.api.deps import SessionDep, StreamingUser
+from twiggy.api.streaming import event_stream
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
-
-SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
 class ChatRequest(BaseModel):
@@ -33,4 +32,4 @@ def chat(
         async for event in turn:
             yield event.encode()
 
-    return StreamingResponse(stream(), media_type="text/event-stream", headers=SSE_HEADERS)
+    return event_stream(stream())
