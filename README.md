@@ -73,7 +73,7 @@ Cursor and other clients that read an `mcpServers` file:
 - **Chat with Genie** in English, Hinglish or Hindi. Replies stream in, and every tool call can be
   opened to see its input and result.
 - **Talk instead of typing**, and hear the replies, in browsers with speech support such as Chrome.
-- **Pick from photo cards** when you ask for options, and see on the bill which of your limits were
+- **Pick from picture cards** when you ask for options, and see on the bill which of your limits were
   checked, such as "No peanut" or "Within ₹300".
 - **Order again** from a past order, checked against your current diet and allergies.
 - **Choose where to deliver**: current location, a pin on the map, or a saved address.
@@ -170,7 +170,7 @@ The browser tests start their own servers and use a scripted AI model, so they n
   allows 60 messages per person per day.
 - **Picks learn from dish details and your own orders**, not from what other people order, as there
   is no such data yet. For the same reason, their accuracy has not been measured.
-- **Dish photos show the kind of dish**, not the restaurant's own plate.
+- **Dish pictures are cartoons** of the kind of dish, not the restaurant's own plate.
 
 ## Services and credits
 
@@ -178,6 +178,5 @@ The browser tests start their own servers and use a scripted AI model, so they n
   address lookup by Nominatim and roads by OSRM. They receive the coordinates of the delivery pin and
   restaurant, and no name or account details.
 - Weather: [Open-Meteo](https://open-meteo.com), which receives only the city centre.
-- Photos: Wikimedia Commons. Each one is credited on the
-  [photo credits page](https://twiggy-genie-tan.vercel.app/credits).
+- Dish cartoons: drawn in code for this project by `frontend/scripts/draw-dishes.mjs`.
 - Restaurants and dishes: the dataset supplied with the assignment, in `data/`.

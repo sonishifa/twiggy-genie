@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 
 export default function VisitorLayout({ children }: LayoutProps<"/">) {
@@ -10,11 +9,6 @@ export default function VisitorLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="mx-auto w-full max-w-6xl px-5 py-6 text-sm text-muted">
-        <Link href="/credits" className="underline">
-          Photo credits
-        </Link>
-      </footer>
     </>
   );
 }

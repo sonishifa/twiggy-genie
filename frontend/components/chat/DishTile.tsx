@@ -1,6 +1,6 @@
 import type { DishChoice } from "@/lib/chat";
 import { rupees } from "@/lib/format";
-import { DishPhoto } from "../ui/DishPhoto";
+import { DishArt } from "../ui/DishArt";
 
 type DishTileProps = {
   dish: DishChoice;
@@ -13,24 +13,23 @@ export function DishTile({ dish, isBusy, onPick }: DishTileProps) {
     <button
       disabled={isBusy}
       onClick={onPick}
-      className="group relative flex aspect-3/4 w-full flex-col justify-end overflow-hidden rounded-3xl text-left text-white"
+      className="group relative flex size-full flex-col overflow-hidden rounded-3xl bg-mist text-left transition-transform duration-300 hover:-translate-y-1"
     >
-      <DishPhoto
+      <DishArt
         dish={dish.name}
-        sizes="(min-width: 1024px) 180px, 45vw"
-        className="absolute! inset-0 transition-transform duration-300 group-hover:scale-105"
+        className="aspect-square w-full transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
       />
-      <span className="absolute top-3 right-3 rounded-full bg-mango px-3 py-1 text-sm font-semibold text-ink">
+      <span className="absolute top-3 right-3 rounded-full bg-jamun px-3 py-1 text-sm font-semibold text-white">
         Add
       </span>
-      <span className="relative bg-linear-to-t from-ink from-40% to-transparent p-3.5 pt-14">
+      <span className="relative flex-1 bg-mist p-3.5">
         <strong className="block leading-tight">{dish.name}</strong>
-        <span className="block text-sm">{dish.restaurant_name}</span>
+        <span className="block text-sm text-muted">{dish.restaurant_name}</span>
         <span className="mt-1 block font-semibold">
           {rupees(dish.price)} · {dish.eta_minutes} min
         </span>
         {dish.because_of && (
-          <span className="mt-1 block text-sm leading-tight text-mango">
+          <span className="mt-1 block text-sm leading-tight font-medium text-jamun">
             Because you liked {dish.because_of}
           </span>
         )}

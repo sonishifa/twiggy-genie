@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "dishes": "node scripts/draw-dishes.mjs",
     "types": "uv run --project ../backend python ../backend/scripts/export_openapi.py | openapi-typescript --enum-values -o lib/api-types.ts && prettier --write lib/api-types.ts"
   },
   "dependencies": {

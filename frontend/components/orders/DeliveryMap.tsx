@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { type Delivery, type Point, pointAlong } from "@/lib/delivery";
 import { MapMarker } from "../map/MapMarker";
 import { MapView } from "../map/MapView";
-import { DishPhoto } from "../ui/DishPhoto";
+import { DishArt } from "../ui/DishArt";
 import { Icon } from "../ui/Icon";
 import { Rider } from "./Rider";
 
@@ -28,9 +28,8 @@ export default function DeliveryMap({ delivery, ridden }: DeliveryMapProps) {
             size={48}
             label={order.restaurant_name}
           >
-            <DishPhoto
+            <DishArt
               dish={order.items[0].name}
-              sizes="48px"
               className="size-12 rounded-full border-4 border-white shadow-md"
             />
           </MapMarker>

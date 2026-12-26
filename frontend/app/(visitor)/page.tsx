@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Genie } from "@/components/brand/Genie";
 import { mangoButton, outlineButton } from "@/components/ui/button";
-import { DishPhoto } from "@/components/ui/DishPhoto";
+import { DishArt } from "@/components/ui/DishArt";
 
-const PHOTOS = ["Pav Bhaji", "Dabeli", "Masala Dosa", "Gulab Jamun"];
+const DISHES = ["Pav Bhaji", "Dabeli", "Masala Dosa", "Gulab Jamun"];
 const PROMISES = [
   {
     title: "Fits what you eat",
@@ -42,11 +42,10 @@ export default function HomePage() {
             </div>
           </div>
           <div className="relative grid grid-cols-2 gap-3">
-            {PHOTOS.map((dish) => (
-              <DishPhoto
+            {DISHES.map((dish) => (
+              <DishArt
                 key={dish}
                 dish={dish}
-                sizes="(min-width: 768px) 270px, 45vw"
                 className="aspect-4/3 rounded-3xl"
                 isFirstView
               />
@@ -80,11 +79,7 @@ function ExampleChat() {
         kuch teekha 300 ke andar, moongfali nahi
       </p>
       <div className="max-w-[85%] overflow-hidden rounded-2xl rounded-bl-md bg-card">
-        <DishPhoto
-          dish="Mysore Masala Dosa"
-          sizes="(min-width: 768px) 420px, 80vw"
-          className="aspect-2/1"
-        />
+        <DishArt dish="Mysore Masala Dosa" className="aspect-2/1" />
         <p className="px-4 py-3">
           Mysore Masala Dosa, Sweet Corner 85: ₹272, about 19 minutes. Order kar
           doon?

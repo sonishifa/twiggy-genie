@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AssistantAccess } from "@/components/AssistantAccess";
 import { LogoutButton } from "@/components/LogoutButton";
@@ -29,11 +28,8 @@ export default function ProfilePage() {
           <SavedAccess />
         </Suspense>
       </section>
-      <footer className="flex flex-wrap items-center justify-between gap-4 md:col-span-2">
+      <footer className="md:col-span-2">
         <LogoutButton />
-        <Link href="/credits" className="text-sm text-muted underline">
-          Photo credits
-        </Link>
       </footer>
     </div>
   );

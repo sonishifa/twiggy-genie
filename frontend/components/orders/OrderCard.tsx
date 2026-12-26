@@ -8,7 +8,7 @@ import { formatTime, rupees } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import { primaryButton, secondaryButton } from "../ui/button";
 import { card } from "../ui/card";
-import { DishPhoto } from "../ui/DishPhoto";
+import { DishArt } from "../ui/DishArt";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { OrderAgain } from "./OrderAgain";
 import { OrderStatus } from "./OrderStatus";
@@ -38,11 +38,7 @@ export function OrderCard({ order: initialOrder }: { order: Order }) {
             key={`${item.dish_id} ${item.member_name}`}
             className="flex items-center gap-3"
           >
-            <DishPhoto
-              dish={item.name}
-              sizes="64px"
-              className="size-16 rounded-2xl"
-            />
+            <DishArt dish={item.name} className="size-16 rounded-2xl" />
             <p>
               {item.quantity} × {item.name}
               {item.member_name && ` for ${item.member_name}`}

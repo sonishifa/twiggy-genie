@@ -1,6 +1,6 @@
 import type { Cart, CartLine } from "@/lib/chat";
 import { rupees } from "@/lib/format";
-import { DishPhoto } from "../ui/DishPhoto";
+import { DishArt } from "../ui/DishArt";
 import { QuantityStepper } from "../ui/QuantityStepper";
 
 type CartItemsProps = {
@@ -30,11 +30,7 @@ export function CartItems({ items, isBusy, onChangeQuantity }: CartItemsProps) {
             key={line.dish_id}
             className="flex items-center justify-between gap-3"
           >
-            <DishPhoto
-              dish={line.name}
-              sizes="56px"
-              className="size-14 rounded-2xl"
-            />
+            <DishArt dish={line.name} className="size-14 rounded-2xl" />
             <div className="min-w-0 flex-1">
               <p className="leading-tight">{line.name}</p>
               <p className="text-muted">{rupees(line.subtotal)}</p>
