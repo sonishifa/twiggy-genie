@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AssistantAccess } from "@/components/AssistantAccess";
 import { ProfileForm } from "@/components/ProfileForm";
-import type { Profile } from "@/lib/profile";
+import type { SavedProfile } from "@/lib/profile";
 import { readAsUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -31,7 +31,9 @@ export default function ProfilePage() {
 }
 
 async function SavedProfile() {
-  return <ProfileForm profile={await readAsUser<Profile>("/api/profile")} />;
+  return (
+    <ProfileForm profile={await readAsUser<SavedProfile>("/api/profile")} />
+  );
 }
 
 async function SavedAccess() {

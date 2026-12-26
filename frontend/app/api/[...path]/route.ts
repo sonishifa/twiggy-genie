@@ -10,7 +10,7 @@ const ISSUES_TOKEN = /^(auth\/(signup|login)|groups\/[\w-]+\/members)$/;
 const FOR_GROUP_MEMBERS = /^groups\/(?!mine$)[\w-]+/;
 const FORWARDED = [
   /^auth\/(signup|login|logout)$/,
-  /^(profile|suggestions)$/,
+  /^(profile(\/location)?|suggestions)$/,
   /^tokens\/(mcp|stream)$/,
   /^cart(\/items\/\w+)?$/,
   /^groups(\/mine|\/[\w-]+(\/(members|table|menu|items\/\w+))?)?$/,

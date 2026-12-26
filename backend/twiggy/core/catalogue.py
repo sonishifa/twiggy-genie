@@ -1,3 +1,4 @@
+import math
 from collections.abc import Callable
 from difflib import get_close_matches
 from typing import Annotated
@@ -158,10 +159,9 @@ def dish_eta(dish: Dish, profile: Profile) -> int:
 
 
 def _best_first(dishes: list[Dish], profile: Profile) -> list[Dish]:
-    """Dishes within the usual budget, then the best rated, then the cheapest."""
-    return sorted(
-        dishes, key=lambda dish: (dish.price > profile.budget, -dish.rating, dish.price, dish.id)
-    )
+    """Dishes within the usual budget, if there is one, then the best rated, then the cheapest."""
+    budget = profile.budget or math.inf
+    return sorted(dishes, key=lambda dish: (dish.price > budget, -dish.rating, dish.price, dish.id))
 
 
 def _open_dishes_in(session: Session, city: str) -> list[Dish]:

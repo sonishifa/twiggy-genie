@@ -77,6 +77,13 @@ def set_quantity(
     return cart_view(cart, user.profile)
 
 
+def empty_cart(session: Session, user: User) -> None:
+    cart = load_cart(session, user, lock=True)
+    cart.items.clear()
+    cart.restaurant = None
+    session.flush()
+
+
 def load_cart(session: Session, user: User, lock: bool = False) -> Cart:
     """Locking makes simultaneous changes to one cart happen one after another."""
     query = (
@@ -161,7 +168,7 @@ def _warnings(cart: Cart, profile: Profile, total: int) -> list[str]:
         allergen for item in cart.items if item.member for allergen in item.member.allergens
     ]
     warnings = allergen_warnings(list(dict.fromkeys([*profile.allergens, *of_friends])))
-    if total > profile.budget:
+    if profile.budget and total > profile.budget:
         warnings.append(f"The total of ₹{total:,} is over your usual budget of ₹{profile.budget:,}")
     for item in cart.items:
         try:

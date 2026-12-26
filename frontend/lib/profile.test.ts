@@ -21,3 +21,9 @@ test("reads ticked and typed allergens together", () => {
     allergens: ["peanut", "soy", "fish", "sesame"],
   });
 });
+
+test("an empty budget means no budget", () => {
+  const form = new FormData();
+  form.set("budget", "");
+  expect(profileFromForm(form).budget).toBeNull();
+});

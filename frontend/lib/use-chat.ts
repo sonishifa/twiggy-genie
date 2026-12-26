@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { api, ApiError } from "./api";
 import {
   type Cart,
@@ -16,16 +16,21 @@ import { useOrderUpdates } from "./use-order-updates";
 
 const STORAGE_KEY = "twiggy-chat";
 
-/** The conversation with Genie and the cart they share. */
-export function useChat() {
+/**
+ * The conversation with Genie and the cart they share. A first message, asked before
+ * the chat could open, is sent once.
+ */
+export function useChat(firstMessage?: string) {
   const [chat, dispatch] = useReducer(chatReducer, undefined, newChat);
   const { error: cartError, isPending: isCartBusy, run } = useAction();
   const { conversationId, entries, isReplying } = chat;
+  const waitingMessage = useRef(firstMessage);
 
   const receive = (...events: ChatEvent[]) =>
     dispatch({ type: "received", events });
-  const loadCart = async () =>
+  const showCart = async () =>
     dispatch({ type: "cart", cart: await api<Cart>("cart") });
+  const loadCart = () => run(showCart);
 
   useOrderUpdates({
     onUpdate: (data) => receive({ type: "order_update", data }),
@@ -36,6 +41,9 @@ export function useChat() {
     run(async () => {
       const cart = await api<Cart>("cart");
       dispatch({ type: "opened", cart, saved: readSavedChat() });
+      const waiting = waitingMessage.current;
+      waitingMessage.current = undefined;
+      if (waiting) void send(waiting);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -103,7 +111,7 @@ export function useChat() {
           receive({ type: "confirm_again", data });
         }
       } catch (problem) {
-        await loadCart();
+        await showCart();
         throw problem;
       }
     });
@@ -114,6 +122,7 @@ export function useChat() {
     cartError,
     isCartBusy,
     changeQuantity,
+    loadCart,
     syncCart,
     review,
     confirm,

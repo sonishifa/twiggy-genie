@@ -10,7 +10,7 @@ from twiggy.agent.llm import Message as LLMMessage
 from twiggy.agent.prompt import build_instructions
 from twiggy.agent.stated_limits import stated_allergens
 from twiggy.config import get_settings
-from twiggy.core.accounts import ProfileData, issue_token
+from twiggy.core.accounts import ProfileData, issue_token, require_complete
 from twiggy.core.errors import DomainError
 from twiggy.db import get_engine
 from twiggy.models import Conversation, Message, TokenKind, User
@@ -28,6 +28,7 @@ class TurnStart:
 
 
 def open_conversation(session: Session, user: User, conversation_id: UUID | None) -> UUID:
+    require_complete(user)
     if conversation_id is None:
         conversation = Conversation(user_id=user.id)
         session.add(conversation)

@@ -72,13 +72,14 @@ class Profile(Base):
 
     user_id: Mapped[UUID] = owned_by("users.id", primary_key=True)
     name: Mapped[str]
-    address: Mapped[str]
-    city: Mapped[str]
-    lat: Mapped[float]
-    lng: Mapped[float]
-    diet: Mapped[str]
+    # Empty between signing up and the first order. Code past `require_complete` can rely on them.
+    address: Mapped[str] = mapped_column(nullable=True)
+    city: Mapped[str] = mapped_column(nullable=True)
+    lat: Mapped[float] = mapped_column(nullable=True)
+    lng: Mapped[float] = mapped_column(nullable=True)
+    diet: Mapped[str] = mapped_column(nullable=True)
     allergens: Mapped[list[str]]
-    budget: Mapped[int]
+    budget: Mapped[int | None]
 
     user: Mapped[User] = relationship(back_populates="profile")
 

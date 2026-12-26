@@ -20,7 +20,7 @@ test("a friend without an account adds a dish and only the host can order", asyn
     "Asha is ordering from Chaat Hub 1",
   );
   await friend.getByLabel("Your name").fill("Riya");
-  await friend.getByLabel("Diet").selectOption("Non-vegetarian");
+  await friend.getByLabel("Non-veg").check();
   await friend.getByLabel("Tree nuts").check();
   await friend.getByRole("button", { name: "Join the order" }).click();
 

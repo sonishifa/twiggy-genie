@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from twiggy.api.deps import CurrentUser, SessionDep, StreamingUser
+from twiggy.api.deps import AnyUser, CurrentUser, SessionDep, StreamingUser
 from twiggy.api.streaming import event_stream
 from twiggy.core import orders
 from twiggy.core.lifecycle import order_feed
@@ -40,7 +40,7 @@ def place_order(body: PlaceRequest, user: CurrentUser, session: SessionDep) -> P
 
 
 @router.get("")
-def list_recent_orders(user: CurrentUser, session: SessionDep) -> list[OrderView]:
+def list_recent_orders(user: AnyUser, session: SessionDep) -> list[OrderView]:
     return orders.recent(session, user)
 
 

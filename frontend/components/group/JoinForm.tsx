@@ -1,7 +1,8 @@
 import { api } from "@/lib/api";
 import { dietFromForm } from "@/lib/profile";
 import { useSubmit } from "@/lib/use-action";
-import { DietFields } from "../DietFields";
+import { AllergyFields } from "../AllergyFields";
+import { DietChoice } from "../DietChoice";
 import { primaryButton } from "../ui/button";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { TextField } from "../ui/Field";
@@ -31,7 +32,8 @@ export function JoinForm({
         required
         maxLength={40}
       />
-      <DietFields />
+      <DietChoice />
+      <AllergyFields />
       <ErrorMessage>{error}</ErrorMessage>
       <button className={primaryButton} disabled={isPending}>
         Join the order

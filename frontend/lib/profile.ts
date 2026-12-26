@@ -1,13 +1,14 @@
 import type { components } from "./api-types";
 
-export type Profile = components["schemas"]["ProfileData"];
-export type Diet = Profile["diet"];
+/** The location and diet are empty until the first order. */
+export type SavedProfile = components["schemas"]["SavedProfile"];
+export type Diet = components["schemas"]["Diet"];
 
 export const DIET_LABELS: Record<Diet, string> = {
-  veg: "Vegetarian",
+  veg: "Veg",
+  nonveg: "Non-veg",
   jain: "Jain",
-  eggetarian: "Eggetarian",
-  nonveg: "Non-vegetarian",
+  eggetarian: "Egg + veg",
 };
 
 export const ALLERGEN_LABELS: Record<string, string> = {
@@ -19,6 +20,10 @@ export const ALLERGEN_LABELS: Record<string, string> = {
   egg: "Eggs",
   shellfish: "Shellfish",
 };
+
+export function isComplete({ diet, city }: SavedProfile) {
+  return diet !== null && city !== null;
+}
 
 export function dietFromForm(form: FormData) {
   const otherAllergens = String(form.get("otherAllergens"))
@@ -36,7 +41,7 @@ export function profileFromForm(form: FormData) {
     name: String(form.get("name")),
     address: String(form.get("address")),
     city: String(form.get("city")),
-    budget: Number(form.get("budget")),
+    budget: Number(form.get("budget")) || null,
     ...dietFromForm(form),
   };
 }

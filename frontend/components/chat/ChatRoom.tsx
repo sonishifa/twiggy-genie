@@ -1,24 +1,35 @@
-"use client";
-
 import { latestReply } from "@/lib/chat";
+import type { SavedProfile } from "@/lib/profile";
 import { useChat } from "@/lib/use-chat";
 import { CartPanel } from "./CartPanel";
 import { Composer } from "./Composer";
 import { ConfirmButton } from "./ConfirmButton";
 import { Conversation } from "./Conversation";
+import { DeliverTo } from "./DeliverTo";
 import { Suggestions } from "./Suggestions";
 
-export function ChatRoom() {
+type ChatRoomProps = {
+  profile: SavedProfile;
+  firstMessage?: string;
+  onProfileChange: (profile: SavedProfile) => void;
+};
+
+export function ChatRoom({
+  profile,
+  firstMessage,
+  onProfileChange,
+}: ChatRoomProps) {
   const {
     chat,
     send,
     cartError,
     isCartBusy,
     changeQuantity,
+    loadCart,
     syncCart,
     review,
     confirm,
-  } = useChat();
+  } = useChat(firstMessage);
   const isBusy = isCartBusy || chat.isReplying;
   const confirmButton = chat.toConfirm && (
     <ConfirmButton
@@ -34,8 +45,17 @@ export function ChatRoom() {
         aria-label="Chat with Genie"
         className="flex h-[calc(100dvh-9.5rem)] min-h-0 flex-col gap-3 md:h-full"
       >
+        <DeliverTo
+          profile={profile}
+          hasCart={Boolean(chat.cart?.items.length)}
+          isBusy={isBusy}
+          onChange={(changed) => {
+            onProfileChange(changed);
+            loadCart();
+          }}
+        />
         {chat.entries.length === 0 ? (
-          <Suggestions onPick={send} />
+          <Suggestions key={profile.city} onPick={send} />
         ) : (
           <Conversation chat={chat} onRetry={send} />
         )}

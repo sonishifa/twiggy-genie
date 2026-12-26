@@ -1,7 +1,7 @@
 import hashlib
 import secrets
 from datetime import timedelta
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 from uuid import UUID
 
 from argon2 import PasswordHasher
@@ -20,6 +20,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from twiggy.core import clock
+from twiggy.core.cart import empty_cart
 from twiggy.core.cities import CITY_CENTRES, resolve_city
 from twiggy.core.errors import DomainError
 from twiggy.core.eta import distance_km
@@ -55,17 +56,11 @@ Allergens = Annotated[list[str], AfterValidator(normalise_allergens), Field(max_
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
-class ProfileData(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    name: Text = "Guest"
+class Location(BaseModel):
     address: Text
     city: City
     lat: float | None = None
     lng: float | None = None
-    diet: Diet
-    allergens: Allergens = []
-    budget: int = Field(default=500, gt=0, le=100_000)
 
     @model_validator(mode="after")
     def locate(self) -> Self:
@@ -78,15 +73,39 @@ class ProfileData(BaseModel):
         return self
 
 
-def create_user(session: Session, profile: ProfileData) -> User:
-    user = User(profile=Profile(**profile.model_dump()))
+class ProfileData(Location):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: Text = "Guest"
+    diet: Diet
+    allergens: Allergens = []
+    budget: int | None = Field(default=None, gt=0, le=100_000)
+
+
+class SavedProfile(BaseModel):
+    """A profile that may still be missing its location and diet."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    address: str | None
+    city: str | None
+    lat: float | None
+    lng: float | None
+    diet: Diet | None
+    allergens: list[str]
+    budget: int | None
+
+
+def create_user(session: Session, **profile: Any) -> User:
+    user = User(profile=Profile(**profile))
     session.add_all([user, Cart(user=user)])
     session.flush()
     return user
 
 
-def sign_up(session: Session, email: str, password: str, profile: ProfileData) -> User:
-    user = create_user(session, profile)
+def sign_up(session: Session, name: str, email: str, password: str) -> User:
+    user = create_user(session, name=name, allergens=[])
     user.email = email
     user.password_hash = _hasher.hash(password)
     try:
@@ -112,8 +131,20 @@ def get_user(session: Session, user_id: UUID) -> User:
     return session.get_one(User, user_id, options=[joinedload(User.profile)])
 
 
-def update_profile(user: User, profile: ProfileData) -> Profile:
-    for field, value in profile.model_dump().items():
+def require_complete(user: User) -> User:
+    """Without a diet and a location, no dish can be checked."""
+    if user.profile.diet is None or user.profile.city is None:
+        raise DomainError(
+            "PROFILE_INCOMPLETE", "Set your delivery location and diet on the Twiggy website first"
+        )
+    return user
+
+
+def update_profile(session: Session, user: User, changes: Location) -> Profile:
+    """Save a new location or a whole profile. A cart cannot follow its owner to another city."""
+    if changes.city != user.profile.city:
+        empty_cart(session, user)
+    for field, value in changes.model_dump().items():
         setattr(user.profile, field, value)
     return user.profile
 

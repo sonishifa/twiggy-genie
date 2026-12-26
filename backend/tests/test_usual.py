@@ -36,7 +36,7 @@ def test_a_dish_that_no_longer_fits_the_profile_is_blocked(db, make_user, order)
     user = make_user()
     order(user, NUTTY)
     update_profile(
-        user, ProfileData(address="x", city="Bengaluru", diet=Diet.NONVEG, allergens=["nuts"])
+        db, user, ProfileData(address="x", city="Bengaluru", diet=Diet.NONVEG, allergens=["nuts"])
     )
     assert "nut" in (usual_dishes(db, user)[0].blocked_reason or "")
 

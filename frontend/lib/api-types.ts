@@ -73,6 +73,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/profile/location": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change Location */
+    put: operations["change_location_api_profile_location_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/tokens/mcp": {
     parameters: {
       query?: never;
@@ -556,11 +573,6 @@ export interface components {
     /** EvalProfile */
     EvalProfile: {
       /**
-       * Name
-       * @default Guest
-       */
-      name: string;
-      /**
        * Address
        * @default City centre
        */
@@ -575,17 +587,19 @@ export interface components {
       lat?: number | null;
       /** Lng */
       lng?: number | null;
+      /**
+       * Name
+       * @default Guest
+       */
+      name: string;
       diet: components["schemas"]["Diet"];
       /**
        * Allergens
        * @default []
        */
       allergens: string[];
-      /**
-       * Budget
-       * @default 500
-       */
-      budget: number;
+      /** Budget */
+      budget?: number | null;
     };
     /** GroupInvite */
     GroupInvite: {
@@ -638,6 +652,20 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /** Location */
+    Location: {
+      /** Address */
+      address: string;
+      /**
+       * City
+       * @enum {string}
+       */
+      city: "Bengaluru" | "Chennai" | "Delhi" | "Hyderabad" | "Mumbai" | "Pune";
+      /** Lat */
+      lat?: number | null;
+      /** Lng */
+      lng?: number | null;
     };
     /**
      * MealPeriod
@@ -802,11 +830,6 @@ export interface components {
     };
     /** ProfileData */
     ProfileData: {
-      /**
-       * Name
-       * @default Guest
-       */
-      name: string;
       /** Address */
       address: string;
       /**
@@ -818,17 +841,19 @@ export interface components {
       lat?: number | null;
       /** Lng */
       lng?: number | null;
+      /**
+       * Name
+       * @default Guest
+       */
+      name: string;
       diet: components["schemas"]["Diet"];
       /**
        * Allergens
        * @default []
        */
       allergens: string[];
-      /**
-       * Budget
-       * @default 500
-       */
-      budget: number;
+      /** Budget */
+      budget?: number | null;
     };
     /** QuantityChange */
     QuantityChange: {
@@ -877,6 +902,27 @@ export interface components {
       /** Summary */
       summary: string;
     };
+    /**
+     * SavedProfile
+     * @description A profile that may still be missing its location and diet.
+     */
+    SavedProfile: {
+      /** Name */
+      name: string;
+      /** Address */
+      address: string | null;
+      /** City */
+      city: string | null;
+      /** Lat */
+      lat: number | null;
+      /** Lng */
+      lng: number | null;
+      diet: components["schemas"]["Diet"] | null;
+      /** Allergens */
+      allergens: string[];
+      /** Budget */
+      budget: number | null;
+    };
     /** SearchResult */
     SearchResult: {
       /** Restaurants */
@@ -895,7 +941,8 @@ export interface components {
       email: string;
       /** Password */
       password: string;
-      profile: components["schemas"]["ProfileData"];
+      /** Name */
+      name: string;
     };
     /** SuggestedDish */
     SuggestedDish: {
@@ -1058,7 +1105,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["ProfileData"];
+          "application/json": components["schemas"]["SavedProfile"];
         };
       };
     };
@@ -1082,7 +1129,40 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["ProfileData"];
+          "application/json": components["schemas"]["SavedProfile"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  change_location_api_profile_location_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Location"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedProfile"];
         };
       };
       /** @description Validation Error */
@@ -1868,6 +1948,9 @@ export const dietValues: ReadonlyArray<
 > = ["veg", "jain", "eggetarian", "nonveg"];
 export const evalProfileCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EvalProfile"]["city"]
+> = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const locationCityValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Location"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
 export const mealPeriodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MealPeriod"]

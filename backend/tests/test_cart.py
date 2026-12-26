@@ -154,6 +154,11 @@ def test_carts_are_private(db, make_user):
     assert view(db, stranger).items == []
 
 
+def test_without_a_budget_there_is_no_budget_warning(db, make_user):
+    user = make_user(budget=None)
+    assert add_item(db, user, "D0001", quantity=10).warnings == []
+
+
 def test_going_over_budget_warns(db, make_user):
     user = make_user(budget=500)
     assert add_item(db, user, VEG_DISH).warnings == []
@@ -187,3 +192,20 @@ def test_cart_over_http(client, make_user, auth_headers):
     assert refused.json()["error"]["code"] == "DIET_CONFLICT"
     changed = client.put(f"/api/cart/items/{VEG_DISH}", json={"quantity": 2}, headers=headers)
     assert changed.json() == client.get("/api/cart", headers=headers).json()
+
+
+def test_changing_city_empties_the_cart_but_a_new_address_keeps_it(client, make_user, auth_headers):
+    headers = auth_headers(make_user())
+    client.post("/api/cart/items", json={"dish_id": "D0001"}, headers=headers)
+
+    def deliver_to(address, city):
+        body = {"address": address, "city": city}
+        response = client.put("/api/profile/location", json=body, headers=headers)
+        assert response.is_success
+        profile = client.get("/api/profile", headers=headers).json()
+        assert (profile["address"], profile["city"], profile["diet"]) == (address, city, "nonveg")
+        return client.get("/api/cart", headers=headers).json()
+
+    assert len(deliver_to("Hotel, 5 MG Road", "Bengaluru")["items"]) == 1
+    emptied = deliver_to("Hotel, 9 Hill Road", "Mumbai")
+    assert (emptied["items"], emptied["restaurant"]) == ([], None)

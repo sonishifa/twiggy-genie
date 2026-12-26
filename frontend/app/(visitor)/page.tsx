@@ -9,8 +9,8 @@ export default function HomePage() {
           Say what you feel like eating.
         </h1>
         <p className="mt-5 max-w-md text-lg text-muted">
-          Genie finds a dish that fits your diet, allergies and budget, and
-          orders it only after you say yes.
+          Genie finds a dish that fits your diet and allergies, and orders it
+          only after you say yes.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/signup" className={primaryButton}>

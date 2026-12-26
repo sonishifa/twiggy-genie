@@ -101,6 +101,13 @@ def test_minimum_rating_applies_to_the_restaurant(db, make_user):
     assert all(restaurant.rating >= 4.5 for restaurant in result.restaurants)
 
 
+def test_without_a_budget_the_best_rated_dishes_come_first(db, make_user):
+    ratings = [
+        d.rating for d in found_dishes(search(db, make_user(budget=None), SearchFilters(limit=1)))
+    ]
+    assert ratings == sorted(ratings, reverse=True)
+
+
 def test_dishes_within_budget_come_first(db, make_user):
     dishes = found_dishes(search(db, make_user(budget=250), SearchFilters(limit=1)))
     within_budget = [dish.price <= 250 for dish in dishes]

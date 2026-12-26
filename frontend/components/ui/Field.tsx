@@ -48,9 +48,13 @@ export function SelectField({
   label,
   hint,
   options,
+  placeholder,
   ...select
 }: FieldProps &
-  ComponentProps<"select"> & { options: { value: string; label: string }[] }) {
+  ComponentProps<"select"> & {
+    options: { value: string; label: string }[];
+    placeholder?: string;
+  }) {
   return (
     <Field label={label} hint={hint}>
       {(control) => (
@@ -60,6 +64,11 @@ export function SelectField({
             {...select}
             className={`${control.className} appearance-none pr-9`}
           >
+            {placeholder && (
+              <option value="" disabled>
+                {placeholder}
+              </option>
+            )}
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

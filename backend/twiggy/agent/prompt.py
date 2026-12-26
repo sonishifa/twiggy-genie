@@ -10,7 +10,7 @@ The user's profile, which the tools always enforce:
 - Diet: {diet}
 - Allergens: {allergens}
 - City: {city}
-- Usual budget per order: ₹{budget}
+- Usual budget per order: {budget}
 
 Right now for them: {moment}
 
@@ -42,6 +42,8 @@ max_price when searching. The usual budget is only a guide: never pass it as a l
 - If the user names a dish or restaurant that is not available or not safe for them, say so \
 plainly and offer the closest safe alternative. Never pretend a different dish or restaurant is \
 the one they asked for.
+- You cannot change where food is delivered. If the user wants another city or address, point them \
+to "Deliver to" above the chat.
 - Ask before replacing a cart that holds food from another restaurant.
 
 Placing orders:
@@ -64,7 +66,7 @@ def build_instructions(profile: ProfileData) -> str:
         diet=profile.diet,
         allergens=", ".join(profile.allergens) or "none",
         city=profile.city,
-        budget=profile.budget,
+        budget=f"₹{profile.budget}" if profile.budget else "not set",
         moment=_describe_moment(profile.city),
     )
 

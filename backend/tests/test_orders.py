@@ -171,7 +171,7 @@ def test_orders_are_private(db, shopper, make_user):
 def test_simultaneous_confirmations_create_one_order(engine):
     with Session(engine) as session, session.begin():
         profile = ProfileData(address="12 Test Street", city="Bengaluru", diet=Diet.NONVEG)
-        user = create_user(session, profile)
+        user = create_user(session, **profile.model_dump())
         user_id = user.id
         add_item(session, user, DISH)
         confirmation_id = preview(session, user).confirmation_id

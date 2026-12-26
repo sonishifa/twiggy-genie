@@ -91,7 +91,7 @@ def make_user(db):
             allergens=list(allergens),
             budget=budget,
         )
-        return create_user(db, profile)
+        return create_user(db, **profile.model_dump())
 
     return make
 

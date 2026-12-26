@@ -7,7 +7,7 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from sqlalchemy.orm import Session
 
-from twiggy.core.accounts import get_user, resolve_token
+from twiggy.core.accounts import get_user, require_complete, resolve_token
 from twiggy.db import get_engine
 from twiggy.models import TokenKind, User
 
@@ -34,4 +34,4 @@ def signed_in() -> Iterator[tuple[Session, User]]:
     token = get_access_token()
     assert token is not None and token.subject is not None
     with Session(get_engine()) as session, session.begin():
-        yield session, get_user(session, UUID(token.subject))
+        yield session, require_complete(get_user(session, UUID(token.subject)))

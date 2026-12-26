@@ -1,5 +1,9 @@
+from uuid import uuid4
+
 import httpx2
 import pytest
+
+from tests.mcp_support import connect
 
 pytestmark = pytest.mark.anyio
 
@@ -94,3 +98,13 @@ async def test_wrong_argument_types_are_refused(mcp_user):
             "add_to_cart", {"dish_id": "D0001", "quantity": "lots"}
         )
     assert result.is_error
+
+
+async def test_an_assistant_cannot_order_before_the_diet_and_location_are_known(live_server):
+    account = {"name": "Asha", "email": f"{uuid4()}@example.com", "password": "correct horse"}
+    async with httpx2.AsyncClient(base_url=f"{live_server}/api") as http:
+        for path, body in [("/auth/signup", account), ("/tokens/mcp", None)]:
+            token = (await http.post(path, json=body)).json()["token"]
+            http.headers["Authorization"] = f"Bearer {token}"
+    async with connect(f"{live_server}/mcp", token) as user:
+        assert await user.refusal("search_restaurants") == "PROFILE_INCOMPLETE"

@@ -4,6 +4,7 @@ import { rupees } from "@/lib/format";
 import { secondaryButton } from "../ui/button";
 import { BoldText } from "./BoldText";
 import { ToolTrace } from "./ToolTrace";
+import { UserMessage } from "./UserMessage";
 
 export function Conversation({
   chat,
@@ -46,11 +47,7 @@ export function Conversation({
 function Entry({ entry }: { entry: ChatEntry }) {
   switch (entry.kind) {
     case "user":
-      return (
-        <p className="max-w-[85%] self-end rounded-2xl bg-leaf px-4 py-3 wrap-anywhere whitespace-pre-wrap text-white">
-          {entry.text}
-        </p>
-      );
+      return <UserMessage text={entry.text} />;
     case "genie":
       return (
         <p className="max-w-[85%] self-start rounded-2xl bg-mist px-4 py-3 wrap-anywhere whitespace-pre-wrap">

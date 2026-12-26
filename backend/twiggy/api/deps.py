@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from twiggy.api.rate_limit import RateLimits, get_client_ip, get_rate_limits
-from twiggy.core.accounts import resolve_token
+from twiggy.core.accounts import require_complete, resolve_token
 from twiggy.core.errors import DomainError
 from twiggy.db import MAX_CONNECTIONS, get_engine
 from twiggy.models import TokenKind, User
@@ -62,7 +62,15 @@ def user_with_token(*kinds: TokenKind) -> Callable[[Session, str], User]:
     return get_user
 
 
-CurrentUser = Annotated[User, Depends(user_with_token(TokenKind.SESSION, TokenKind.EVAL))]
+# Anyone signed in, even before they have said where they are and what they eat.
+AnyUser = Annotated[User, Depends(user_with_token(TokenKind.SESSION, TokenKind.EVAL))]
+
+
+def _get_ready_user(user: AnyUser) -> User:
+    return require_complete(user)
+
+
+CurrentUser = Annotated[User, Depends(_get_ready_user)]
 # Browsers stream directly from this server, so they use a short-lived token.
 StreamingUser = Annotated[
     User, Depends(user_with_token(TokenKind.STREAM, TokenKind.SESSION, TokenKind.EVAL))

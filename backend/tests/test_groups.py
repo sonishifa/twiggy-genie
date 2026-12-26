@@ -70,7 +70,7 @@ def test_each_dish_is_checked_against_the_person_it_is_for(host, join, put):
 
 def test_the_hosts_own_limits_do_not_apply_to_friends(db, host, join, put):
     profile = ProfileData(address="x", city="Bengaluru", diet=Diet.NONVEG, allergens=["gluten"])
-    update_profile(host, profile)
+    update_profile(db, host, profile)
     assert put(join(allergens=[]), NUTTY).status_code == 200
 
 

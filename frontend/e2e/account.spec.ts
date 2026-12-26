@@ -50,20 +50,24 @@ test("a password never reaches the address bar", async ({ browser }) => {
 test("profile changes are kept", async ({ page }) => {
   await signUp(page);
   await page.goto("/profile");
-  await expect(page.getByLabel("Peanuts")).toBeChecked();
+  await expect(page.getByLabel("Veg", { exact: true })).toBeChecked();
+  await page.getByLabel("Jain").check();
   await page.getByLabel("City").selectOption("Mumbai");
+  await page.getByLabel("Peanuts").check();
   await page.getByLabel("Eggs").check();
   await page.getByLabel("Other allergies").fill("fish");
-  await page.getByLabel("Usual budget").fill("350");
+  await expect(page.getByLabel("Budget per order")).toHaveValue("");
+  await page.getByLabel("Budget per order").fill("350");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved");
 
   await page.reload();
+  await expect(page.getByLabel("Jain")).toBeChecked();
   await expect(page.getByLabel("City")).toHaveValue("Mumbai");
   await expect(page.getByLabel("Peanuts")).toBeChecked();
   await expect(page.getByLabel("Eggs")).toBeChecked();
   await expect(page.getByLabel("Other allergies")).toHaveValue("fish");
-  await expect(page.getByLabel("Usual budget")).toHaveValue("350");
+  await expect(page.getByLabel("Budget per order")).toHaveValue("350");
 });
 
 test("an assistant token is shown once and can be revoked", async ({

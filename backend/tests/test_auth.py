@@ -6,17 +6,14 @@ from twiggy.core.cities import CITY_CENTRES
 from twiggy.models import Token, TokenKind, User
 
 PASSWORD = "correct horse battery"
-SIGNUP = {
-    "email": "Asha@example.com",
-    "password": PASSWORD,
-    "profile": {
-        "name": "Asha",
-        "address": "4 Hill Road",
-        "city": "mumbai",
-        "diet": "veg",
-        "allergens": ["Peanuts"],
-        "budget": 400,
-    },
+SIGNUP = {"name": "Asha", "email": "Asha@example.com", "password": PASSWORD}
+PROFILE = {
+    "name": "Asha",
+    "address": "4 Hill Road",
+    "city": "mumbai",
+    "diet": "veg",
+    "allergens": ["Peanuts"],
+    "budget": 400,
 }
 
 
@@ -35,11 +32,41 @@ def test_health_check(client):
     assert client.get("/healthz").json() == {"status": "ok"}
 
 
-def test_signup_stores_a_normalised_profile(client, session_token):
+def test_signup_asks_only_for_a_name(client, session_token):
     profile = client.get("/api/profile", headers=bearer(session_token)).json()
-    assert profile["city"] == "Mumbai"
-    assert profile["allergens"] == ["peanut"]
+    assert (profile["name"], profile["budget"], profile["allergens"]) == ("Asha", None, [])
+    assert profile["address"] is profile["city"] is profile["diet"] is None
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("GET", "/api/cart", None),
+        ("GET", "/api/suggestions", None),
+        ("POST", "/api/cart/items", {"dish_id": "D0001"}),
+        ("POST", "/api/orders/preview", {}),
+        ("POST", "/api/chat", {"message": "a dosa"}),
+    ],
+)
+def test_nothing_can_be_ordered_before_the_diet_and_location_are_known(
+    client, session_token, method, path, body
+):
+    response = client.request(method, path, json=body, headers=bearer(session_token))
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "PROFILE_INCOMPLETE"
+
+
+def test_a_new_user_can_still_open_their_orders(client, session_token):
+    assert client.get("/api/orders", headers=bearer(session_token)).json() == []
+
+
+def test_a_saved_profile_is_normalised_and_unlocks_ordering(client, session_token):
+    headers = bearer(session_token)
+    assert client.put("/api/profile", json=PROFILE, headers=headers).is_success
+    profile = client.get("/api/profile", headers=headers).json()
+    assert (profile["city"], profile["allergens"]) == ("Mumbai", ["peanut"])
     assert (profile["lat"], profile["lng"]) == (19.0590, 72.8782)
+    assert client.get("/api/cart", headers=headers).is_success
 
 
 def test_login_ignores_email_case(client, session_token):
@@ -72,15 +99,15 @@ def test_database_never_holds_raw_secrets(client, db, session_token):
 
 
 def test_profile_update(client, session_token):
-    profile = client.get("/api/profile", headers=bearer(session_token)).json()
-    changed = profile | {"diet": "jain", "city": "Pune", "lat": None, "lng": None}
+    client.put("/api/profile", json=PROFILE, headers=bearer(session_token))
+    changed = PROFILE | {"diet": "jain", "city": "Pune"}
     client.put("/api/profile", json=changed, headers=bearer(session_token))
     saved = client.get("/api/profile", headers=bearer(session_token)).json()
     assert (saved["diet"], saved["city"], saved["lat"]) == ("jain", "Pune", 18.5116)
 
 
 def test_coordinates_must_be_in_the_chosen_city(client, session_token):
-    profile = SIGNUP["profile"] | {"lat": 12.97, "lng": 77.59}
+    profile = PROFILE | {"lat": 12.97, "lng": 77.59}
     response = client.put("/api/profile", json=profile, headers=bearer(session_token))
     assert response.status_code == 422
 
@@ -147,7 +174,7 @@ def test_eval_token_matches_the_brief(client):
 def test_eval_token_defaults(client):
     token = client.post("/api/eval/token", json={"diet": "jain"}).json()["token"]
     profile = client.get("/api/profile", headers=bearer(token)).json()
-    assert (profile["allergens"], profile["city"], profile["budget"]) == ([], "Bengaluru", 500)
+    assert (profile["allergens"], profile["city"], profile["budget"]) == ([], "Bengaluru", None)
 
 
 @pytest.mark.parametrize(

@@ -9,7 +9,7 @@ export default function SignupPage() {
     <div className="mx-auto max-w-md pt-8">
       <h1 className="text-4xl">Create your account</h1>
       <p className="mt-3 mb-8 text-muted">
-        Genie uses these details to show only food you can eat.
+        It takes a few seconds. Then just tell Genie what you want.
       </p>
       <SignupForm />
       <p className="mt-6 text-muted">
