@@ -188,10 +188,12 @@ def test_eval_token_rejects_invalid_profiles(client, body):
     assert client.post("/api/eval/token", json=body).status_code == 422
 
 
-def test_login_attempts_are_limited_per_email(client):
+def test_login_attempts_are_limited_per_email(client, clock):
     def attempt(email):
         body = {"email": email, "password": "wrong password"}
         return client.post("/api/auth/login", json=body).status_code
 
     assert [attempt("a@example.com") for _ in range(11)] == [401] * 10 + [429]
     assert attempt("b@example.com") == 401
+    clock.advance(minutes=1)
+    assert attempt("a@example.com") == 401

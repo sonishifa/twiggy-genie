@@ -1,10 +1,10 @@
-import time
 from collections import Counter
 from threading import Lock
 
 from starlette.requests import Request
 
 from twiggy.config import get_settings
+from twiggy.core import clock
 from twiggy.core.errors import DomainError
 
 WINDOW_SECONDS = 60
@@ -20,7 +20,7 @@ class RateLimiter:
         self._lock = Lock()
 
     def check(self, key: str) -> None:
-        window = int(time.monotonic() // WINDOW_SECONDS)
+        window = int(clock.utc_now().timestamp() // WINDOW_SECONDS)
         with self._lock:
             if window != self._window:
                 self._window = window
