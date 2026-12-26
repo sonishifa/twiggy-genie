@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from threading import Thread
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import httpx2
 import pytest
@@ -18,7 +19,7 @@ from alembic import command
 from tests.mcp_support import connect
 from twiggy.api.deps import get_session
 from twiggy.config import BACKEND_DIR, get_settings
-from twiggy.core import lifecycle
+from twiggy.core import lifecycle, weather
 from twiggy.core.accounts import ProfileData, create_user, issue_token
 from twiggy.db import get_engine
 from twiggy.main import create_app
@@ -137,6 +138,15 @@ def count_queries(db):
 def no_background_ticker(monkeypatch):
     """Tests advance orders themselves instead of racing a thread."""
     monkeypatch.setattr(lifecycle.ticker, "ensure_running", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def forecast(monkeypatch):
+    """Replaces the weather service. Set its return value or error as needed."""
+    fetch = Mock(side_effect=httpx2.ConnectError("no network in tests"))
+    monkeypatch.setattr(weather, "_fetch", fetch)
+    monkeypatch.setattr(weather, "_cache", {})
+    return fetch
 
 
 @pytest.fixture

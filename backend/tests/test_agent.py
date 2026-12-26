@@ -334,3 +334,15 @@ def test_only_our_site_can_chat_from_a_browser(monkeypatch, origin, allowed):
     }
     reply = TestClient(create_app()).options("/api/chat", headers=headers)
     assert reply.headers.get("access-control-allow-origin") == (origin if allowed else None)
+
+
+def test_the_model_knows_the_time_and_weather(script, chat, clock, forecast):
+    clock.now = clock.now.replace(hour=14)
+    forecast.side_effect = None
+    forecast.return_value = {"temperature_2m": 19.6, "weather_code": 63}
+    llm = script("Hi.")
+    chat(city="Pune").send("hello")
+    instructions = llm.requests[0][0]["content"]
+    assert "Saturday 7:30 pm" in instructions
+    assert "dinner" in instructions
+    assert "20°C and raining" in instructions

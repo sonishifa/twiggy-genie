@@ -1,20 +1,14 @@
-import { dietValues, profileDataCityValues } from "@/lib/api-types";
-import { ALLERGEN_LABELS, DIET_LABELS, type Profile } from "@/lib/profile";
+import { profileDataCityValues } from "@/lib/api-types";
+import type { Profile } from "@/lib/profile";
+import { DietFields } from "./DietFields";
 import { SelectField, TextField } from "./ui/Field";
 
 const CITIES = profileDataCityValues.map((city) => ({
   value: city,
   label: city,
 }));
-const DIETS = dietValues.map((diet) => ({
-  value: diet,
-  label: DIET_LABELS[diet],
-}));
 
 export function ProfileFields({ profile }: { profile?: Profile }) {
-  const allergens = profile?.allergens ?? [];
-  const others = allergens.filter((allergen) => !(allergen in ALLERGEN_LABELS));
-
   return (
     <>
       <TextField
@@ -40,39 +34,7 @@ export function ProfileFields({ profile }: { profile?: Profile }) {
         options={CITIES}
         hint="You can order from restaurants in this city."
       />
-      <SelectField
-        label="Diet"
-        name="diet"
-        defaultValue={profile?.diet}
-        options={DIETS}
-      />
-      <fieldset>
-        <legend className="mb-1.5 font-semibold">Allergies</legend>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(ALLERGEN_LABELS).map(([allergen, label]) => (
-            <label
-              key={allergen}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-4 has-checked:border-leaf has-checked:bg-mist has-checked:font-semibold"
-            >
-              <input
-                type="checkbox"
-                name="allergens"
-                value={allergen}
-                defaultChecked={allergens.includes(allergen)}
-                className="size-4 accent-leaf"
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <TextField
-        label="Other allergies"
-        name="otherAllergens"
-        defaultValue={others.join(", ")}
-        placeholder="fish, sesame"
-        hint="Menus don't label these, so we can only check dish names."
-      />
+      <DietFields diet={profile?.diet} allergens={profile?.allergens} />
       <TextField
         label="Usual budget per order (₹)"
         name="budget"

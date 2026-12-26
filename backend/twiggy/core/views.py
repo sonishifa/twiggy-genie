@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
@@ -61,6 +62,8 @@ class CartLine(BaseModel):
     price: int
     quantity: int
     subtotal: int
+    member_id: UUID | None = None
+    member_name: str | None = None
 
 
 class CartView(BaseModel):
@@ -78,6 +81,7 @@ class OrderItemView(BaseModel):
     name: str
     price: int
     quantity: int
+    member_name: str | None = None
 
 
 class OrderEventView(BaseModel):
@@ -133,3 +137,28 @@ class PlaceResult(BaseModel):
     message: str
     order: OrderView | None = None
     confirmation_id: str | None = None
+
+
+class GroupInvite(BaseModel):
+    code: str
+    expires_at: datetime
+
+
+class GroupSummary(BaseModel):
+    host_name: str
+    restaurant_name: str | None
+    is_open: bool
+
+
+class GroupLine(BaseModel):
+    dish_id: str
+    name: str
+    quantity: int
+    subtotal: int
+    member_name: str | None
+    is_mine: bool
+
+
+class GroupTable(GroupSummary):
+    items: list[GroupLine]
+    total: int

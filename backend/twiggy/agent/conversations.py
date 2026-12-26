@@ -10,7 +10,7 @@ from twiggy.agent.llm import Message as LLMMessage
 from twiggy.agent.prompt import build_instructions
 from twiggy.agent.stated_limits import stated_allergens
 from twiggy.config import get_settings
-from twiggy.core.accounts import issue_token
+from twiggy.core.accounts import ProfileData, issue_token
 from twiggy.core.errors import DomainError
 from twiggy.db import get_engine
 from twiggy.models import Conversation, Message, TokenKind, User
@@ -55,14 +55,17 @@ def start_turn(conversation_id: UUID, text: str) -> TurnStart:
         user = session.get_one(User, conversation.user_id, options=[joinedload(User.profile)])
         messages = [message.content for message in conversation.messages]
         said_by_user = [message["content"] for message in messages if message["role"] == "user"]
-        instructions = {"role": "system", "content": build_instructions(user.profile)}
-        return TurnStart(
-            context=[instructions, *recent_context(messages)],
+        profile = ProfileData.model_validate(user.profile)
+        start = TurnStart(
+            context=recent_context(messages),
             pending_confirmation_id=pending,
             avoid_allergens=stated_allergens(said_by_user),
             agent_token=issue_token(session, user.id, TokenKind.AGENT),
             over_message_limit=_is_over_limit(session, user),
         )
+    # Outside the transaction, because looking up the weather can take a moment.
+    start.context.insert(0, {"role": "system", "content": build_instructions(profile)})
+    return start
 
 
 def save_messages(conversation_id: UUID, messages: list[LLMMessage]) -> None:

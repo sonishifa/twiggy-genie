@@ -104,3 +104,29 @@ test("a backend that cannot be reached gives a clear error", async () => {
   expect(response.status).toBe(502);
   expect((await response.json()).error.code).toBe("BACKEND_UNAVAILABLE");
 });
+
+test("a friend in a group uses a separate cookie from an account", async () => {
+  backend.mockResolvedValue(Response.json({ token: "member-token" }));
+  const joined = await POST(
+    request("POST", "groups/abc-123/members", signedIn, {}),
+  );
+  expect(joined.headers.get("set-cookie")).toContain(
+    "twiggy_member=member-token",
+  );
+
+  backend.mockResolvedValue(Response.json({}));
+  const both = {
+    cookie: "twiggy_session=secret-token; twiggy_member=member-token",
+  };
+  await GET(request("GET", "groups/abc-123/table", both));
+  await GET(request("GET", "groups/mine", both));
+  await POST(request("POST", "groups", both));
+  const sent = backend.mock.calls
+    .slice(1)
+    .map(([, init]) => new Headers(init?.headers));
+  expect(sent.map((headers) => headers.get("authorization"))).toEqual([
+    "Bearer member-token",
+    "Bearer secret-token",
+    "Bearer secret-token",
+  ]);
+});

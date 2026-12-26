@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable, Sequence
 
 from twiggy.core.safety import allergens_named_by
-from twiggy.core.text import words
+from twiggy.core.text import romanise, words
 
 _AMOUNT = r"(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\b"
 _NOT_MONEY = r"(?!\s*(?:min|hour|hr|km|kilomet|people|person|star|each|per\b|%))"
@@ -17,13 +17,13 @@ _AMOUNT_FIRST = re.compile(_AMOUNT + r"\s*(?:rs|rupees|rupaye)?\s*(?:ke andar|se
 
 _ALLERGY_PHRASES = [["allergic", "to"], ["allergy", "to"], ["avoid"], ["without"], ["no"], ["bina"]]
 _WORDS_AFTER_ALLERGEN = {"free", "allergy", "nahi", "nahin"}
-_LIST_WORDS = {"and", "or", "any", "tree", "aur", "ya"}
+_LIST_WORDS = {"and", "or", "any", "tree", "aur", "ya", "se"}
 # "No butter" is usually about one dish, not every dairy product.
 _INGREDIENTS_NOT_ALLERGIES = {"butter", "paneer", "cheese", "cream", "curd", "ghee"}
 
 
 def stated_max_total(text: str) -> int | None:
-    text = text.lower()
+    text = romanise(text).lower()
     match = _LIMIT_FIRST.search(text) or _AMOUNT_FIRST.search(text)
     return int(match.group(1).replace(",", "")) if match else None
 

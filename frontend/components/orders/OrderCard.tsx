@@ -28,8 +28,9 @@ export function OrderCard({ order: initialOrder }: { order: Order }) {
       </header>
       <ul>
         {order.items.map((item) => (
-          <li key={item.dish_id}>
+          <li key={`${item.dish_id} ${item.member_name}`}>
             {item.quantity} × {item.name}
+            {item.member_name && ` for ${item.member_name}`}
           </li>
         ))}
       </ul>

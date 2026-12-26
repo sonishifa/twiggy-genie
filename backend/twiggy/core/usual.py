@@ -20,7 +20,11 @@ def usual_dishes(
             OrderItem.dish_id, times_ordered.label("times"), func.max(Order.placed_at).label("last")
         )
         .join(Order)
-        .where(Order.user_id == user.id, Order.status != OrderStatus.CANCELLED)
+        .where(
+            Order.user_id == user.id,
+            Order.status != OrderStatus.CANCELLED,
+            OrderItem.member_name.is_(None),
+        )
         .group_by(OrderItem.dish_id)
         .subquery()
     )

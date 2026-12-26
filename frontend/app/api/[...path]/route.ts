@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callBackend } from "@/lib/backend";
-import { SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/session";
+import {
+  MEMBER_COOKIE,
+  SESSION_COOKIE,
+  SESSION_COOKIE_OPTIONS,
+} from "@/lib/session";
 
-const ISSUES_SESSION = new Set(["auth/signup", "auth/login"]);
+const ISSUES_TOKEN = /^(auth\/(signup|login)|groups\/[\w-]+\/members)$/;
+const FOR_GROUP_MEMBERS = /^groups\/(?!mine$)[\w-]+/;
 const FORWARDED = [
   /^auth\/(signup|login|logout)$/,
-  /^profile$/,
+  /^(profile|suggestions)$/,
   /^tokens\/(mcp|stream)$/,
   /^cart(\/items\/\w+)?$/,
+  /^groups(\/mine|\/[\w-]+(\/(members|table|menu|items\/\w+))?)?$/,
   /^orders(\/preview|\/\w+\/cancel)?$/,
 ];
 
@@ -24,7 +30,8 @@ async function forward(request: NextRequest) {
     return failure(403, "WRONG_ORIGIN", "This request came from another site.");
   }
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const cookie = FOR_GROUP_MEMBERS.test(path) ? MEMBER_COOKIE : SESSION_COOKIE;
+  const token = request.cookies.get(cookie)?.value;
   let upstream: Response;
   try {
     upstream = await callBackend(`${pathname}${search}`, token, {
@@ -40,10 +47,10 @@ async function forward(request: NextRequest) {
     );
   }
 
-  if (upstream.ok && ISSUES_SESSION.has(path)) {
+  if (upstream.ok && request.method === "POST" && ISSUES_TOKEN.test(path)) {
     const { token: newToken } = await upstream.json();
     const response = new NextResponse(null, { status: 204 });
-    response.cookies.set(SESSION_COOKIE, newToken, SESSION_COOKIE_OPTIONS);
+    response.cookies.set(cookie, newToken, SESSION_COOKIE_OPTIONS);
     return response;
   }
   const response = new NextResponse(upstream.body, {
@@ -54,7 +61,7 @@ async function forward(request: NextRequest) {
     },
   });
   if (path === "auth/logout" || upstream.status === 401)
-    response.cookies.delete(SESSION_COOKIE);
+    response.cookies.delete(cookie);
   return response;
 }
 

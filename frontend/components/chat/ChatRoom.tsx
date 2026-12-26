@@ -1,5 +1,6 @@
 "use client";
 
+import { latestReply } from "@/lib/chat";
 import { useChat } from "@/lib/use-chat";
 import { CartPanel } from "./CartPanel";
 import { Composer } from "./Composer";
@@ -8,8 +9,16 @@ import { Conversation } from "./Conversation";
 import { Suggestions } from "./Suggestions";
 
 export function ChatRoom() {
-  const { chat, send, cartError, isCartBusy, changeQuantity, review, confirm } =
-    useChat();
+  const {
+    chat,
+    send,
+    cartError,
+    isCartBusy,
+    changeQuantity,
+    syncCart,
+    review,
+    confirm,
+  } = useChat();
   const isBusy = isCartBusy || chat.isReplying;
   const confirmButton = chat.toConfirm && (
     <ConfirmButton
@@ -31,13 +40,18 @@ export function ChatRoom() {
           <Conversation chat={chat} onRetry={send} />
         )}
         <div className="md:hidden">{confirmButton}</div>
-        <Composer isBusy={chat.isReplying} onSend={send} />
+        <Composer
+          isBusy={chat.isReplying}
+          latestReply={latestReply(chat)}
+          onSend={send}
+        />
       </section>
       <CartPanel
         cart={chat.cart}
         error={cartError}
         isBusy={isBusy}
         onChangeQuantity={changeQuantity}
+        onSync={syncCart}
         onReview={chat.toConfirm ? undefined : review}
       >
         <div className="hidden md:block">{confirmButton}</div>

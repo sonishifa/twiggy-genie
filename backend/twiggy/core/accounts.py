@@ -124,7 +124,7 @@ def issue_token(session: Session, user_id: UUID, kind: TokenKind) -> str:
     raw_token = secrets.token_urlsafe(32)
     session.add(
         Token(
-            token_hash=_hash_token(raw_token),
+            token_hash=hash_token(raw_token),
             user_id=user_id,
             kind=kind,
             expires_at=now + TOKEN_LIFETIMES[kind],
@@ -139,7 +139,7 @@ def resolve_token(session: Session, raw_token: str, kinds: set[TokenKind]) -> Us
         select(User)
         .join(Token)
         .where(
-            Token.token_hash == _hash_token(raw_token),
+            Token.token_hash == hash_token(raw_token),
             Token.kind.in_(kinds),
             Token.expires_at > clock.utc_now(),
         )
@@ -157,12 +157,12 @@ def has_token(session: Session, user_id: UUID, kind: TokenKind) -> bool:
 
 
 def revoke_token(session: Session, raw_token: str) -> None:
-    session.execute(delete(Token).where(Token.token_hash == _hash_token(raw_token)))
+    session.execute(delete(Token).where(Token.token_hash == hash_token(raw_token)))
 
 
 def revoke_tokens(session: Session, user_id: UUID, kind: TokenKind) -> None:
     session.execute(delete(Token).where(Token.user_id == user_id, Token.kind == kind))
 
 
-def _hash_token(raw_token: str) -> str:
+def hash_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode()).hexdigest()

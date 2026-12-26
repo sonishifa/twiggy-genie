@@ -1,6 +1,7 @@
 """The real app with a scripted Genie, for the website's browser tests."""
 
 from twiggy.agent.llm import TextDelta, ToolCall
+from twiggy.core import weather
 from twiggy.core.errors import DomainError
 from twiggy.main import create_app
 
@@ -34,3 +35,4 @@ class ScriptedLLM:
 
 app = create_app()
 app.state.genie.llm = ScriptedLLM()
+weather._fetch = lambda city: {"temperature_2m": 22, "weather_code": 61}

@@ -9,8 +9,9 @@ from sqlalchemy import Select, func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from twiggy.core import clock, lifecycle
-from twiggy.core.cart import cart_view, check_orderable, load_cart
+from twiggy.core.cart import cart_view, check_line, load_cart
 from twiggy.core.errors import DomainError
+from twiggy.core.groups import close_groups
 from twiggy.core.views import (
     OrderEventView,
     OrderItemView,
@@ -140,7 +141,7 @@ def _check_cart(cart: Cart, profile: Profile, avoid_allergens: Sequence[str] = (
     if not cart.items:
         raise DomainError("EMPTY_CART", "The cart is empty")
     for item in cart.items:
-        check_orderable(item.dish, profile, avoid_allergens)
+        check_line(item, profile, avoid_allergens)
 
 
 def _fingerprint(cart: Cart, profile: Profile) -> str:
@@ -211,6 +212,7 @@ def _create_order(session: Session, user: User, cart: Cart, total: int) -> Order
                 name=item.dish.name,
                 price=item.dish.price,
                 quantity=item.quantity,
+                member_name=item.member.name if item.member else None,
             )
             for item in cart.items
         ],
@@ -219,6 +221,7 @@ def _create_order(session: Session, user: User, cart: Cart, total: int) -> Order
     lifecycle.record(order, OrderStatus.PLACED, now)
     cart.items.clear()
     cart.restaurant = None
+    close_groups(session, user)
     session.flush()
     return order
 

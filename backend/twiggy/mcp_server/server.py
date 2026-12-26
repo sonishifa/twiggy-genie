@@ -2,6 +2,7 @@ import json
 from collections.abc import Callable
 from functools import wraps
 from typing import Annotated, Any
+from uuid import UUID
 
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
@@ -109,10 +110,13 @@ def add_to_cart(
 def update_cart_item(
     dish_id: DishId,
     quantity: Annotated[int, Field(description="The new quantity, up to 50. 0 removes the dish.")],
+    member_id: Annotated[
+        UUID | None, Field(description="Only for a friend's dish in a group order")
+    ] = None,
 ) -> CartView:
     """Change the quantity of a dish already in the cart, or remove it."""
     with signed_in() as (session, user):
-        return cart.set_quantity(session, user, dish_id, quantity)
+        return cart.set_quantity(session, user, dish_id, quantity, member_id)
 
 
 def view_cart() -> CartView:

@@ -261,6 +261,8 @@ class GroupSession(Base):
     code: Mapped[str] = mapped_column(unique=True)
     expires_at: Mapped[datetime]
 
+    host: Mapped[User] = relationship()
+
 
 class GroupMember(Base):
     __tablename__ = "group_members"
@@ -271,3 +273,5 @@ class GroupMember(Base):
     diet: Mapped[str]
     allergens: Mapped[list[str]]
     token_hash: Mapped[str] = mapped_column(unique=True)
+
+    group: Mapped[GroupSession] = relationship()

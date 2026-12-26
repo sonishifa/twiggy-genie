@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { callBackend } from "./backend";
 
 export const SESSION_COOKIE = "twiggy_session";
+/** Identifies a friend who joined a group order, who may have no account. */
+export const MEMBER_COOKIE = "twiggy_member";
 export const SESSION_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",

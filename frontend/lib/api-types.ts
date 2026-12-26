@@ -323,6 +323,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Suggestions */
+    get: operations["read_suggestions_api_suggestions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Group */
+    post: operations["start_group_api_groups_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read My Group */
+    get: operations["read_my_group_api_groups_mine_get"];
+    put?: never;
+    post?: never;
+    /** Stop My Group */
+    delete: operations["stop_my_group_api_groups_mine_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/{code}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Group */
+    get: operations["read_group_api_groups__code__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/{code}/members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join Group */
+    post: operations["join_group_api_groups__code__members_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/{code}/table": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Table */
+    get: operations["read_table_api_groups__code__table_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/{code}/menu": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Member Menu */
+    get: operations["read_member_menu_api_groups__code__menu_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/groups/{code}/items/{dish_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change Member Dish */
+    put: operations["change_member_dish_api_groups__code__items__dish_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/healthz": {
     parameters: {
       query?: never;
@@ -356,6 +493,10 @@ export interface components {
       quantity: number;
       /** Subtotal */
       subtotal: number;
+      /** Member Id */
+      member_id?: string | null;
+      /** Member Name */
+      member_name?: string | null;
     };
     /** CartView */
     CartView: {
@@ -446,10 +587,72 @@ export interface components {
        */
       budget: number;
     };
+    /** GroupInvite */
+    GroupInvite: {
+      /** Code */
+      code: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+    };
+    /** GroupLine */
+    GroupLine: {
+      /** Dish Id */
+      dish_id: string;
+      /** Name */
+      name: string;
+      /** Quantity */
+      quantity: number;
+      /** Subtotal */
+      subtotal: number;
+      /** Member Name */
+      member_name: string | null;
+      /** Is Mine */
+      is_mine: boolean;
+    };
+    /** GroupSummary */
+    GroupSummary: {
+      /** Host Name */
+      host_name: string;
+      /** Restaurant Name */
+      restaurant_name: string | null;
+      /** Is Open */
+      is_open: boolean;
+    };
+    /** GroupTable */
+    GroupTable: {
+      /** Host Name */
+      host_name: string;
+      /** Restaurant Name */
+      restaurant_name: string | null;
+      /** Is Open */
+      is_open: boolean;
+      /** Items */
+      items: components["schemas"]["GroupLine"][];
+      /** Total */
+      total: number;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * MealPeriod
+     * @enum {string}
+     */
+    MealPeriod: "breakfast" | "lunch" | "snack" | "dinner" | "late_night";
+    /** MemberQuantity */
+    MemberQuantity: {
+      /** Quantity */
+      quantity: number;
+    };
+    /** MemberToken */
+    MemberToken: {
+      /** Token */
+      token: string;
     };
     /** Menu */
     Menu: {
@@ -499,6 +702,17 @@ export interface components {
        */
       replace_cart: boolean;
     };
+    /** NewMember */
+    NewMember: {
+      /** Name */
+      name: string;
+      diet: components["schemas"]["Diet"];
+      /**
+       * Allergens
+       * @default []
+       */
+      allergens: string[];
+    };
     /** OrderEventView */
     OrderEventView: {
       /** Status */
@@ -519,6 +733,8 @@ export interface components {
       price: number;
       /** Quantity */
       quantity: number;
+      /** Member Name */
+      member_name?: string | null;
     };
     /** OrderView */
     OrderView: {
@@ -618,6 +834,8 @@ export interface components {
     QuantityChange: {
       /** Quantity */
       quantity: number;
+      /** Member Id */
+      member_id?: string | null;
     };
     /** RestaurantMatch */
     RestaurantMatch: {
@@ -679,6 +897,26 @@ export interface components {
       password: string;
       profile: components["schemas"]["ProfileData"];
     };
+    /** SuggestedDish */
+    SuggestedDish: {
+      /** Dish Id */
+      dish_id: string;
+      /** Name */
+      name: string;
+      /** Restaurant Name */
+      restaurant_name: string;
+      /** Price */
+      price: number;
+      /** Eta Minutes */
+      eta_minutes: number;
+    };
+    /** Suggestions */
+    Suggestions: {
+      period: components["schemas"]["MealPeriod"];
+      weather: components["schemas"]["Weather"] | null;
+      /** Dishes */
+      dishes: components["schemas"]["SuggestedDish"][];
+    };
     /** TokenResponse */
     TokenResponse: {
       /** Token */
@@ -701,6 +939,16 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /** Weather */
+    Weather: {
+      /** Temperature */
+      temperature: number;
+      /**
+       * Feels
+       * @enum {string}
+       */
+      feels: "rainy" | "hot" | "cold" | "pleasant";
     };
   };
   responses: never;
@@ -1340,6 +1588,248 @@ export interface operations {
       };
     };
   };
+  read_suggestions_api_suggestions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Suggestions"];
+        };
+      };
+    };
+  };
+  start_group_api_groups_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupInvite"];
+        };
+      };
+    };
+  };
+  read_my_group_api_groups_mine_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupInvite"] | null;
+        };
+      };
+    };
+  };
+  stop_my_group_api_groups_mine_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  read_group_api_groups__code__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupSummary"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  join_group_api_groups__code__members_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewMember"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberToken"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_table_api_groups__code__table_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupTable"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_member_menu_api_groups__code__menu_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Menu"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  change_member_dish_api_groups__code__items__dish_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        dish_id: string;
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MemberQuantity"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupTable"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   health_healthz_get: {
     parameters: {
       query?: never;
@@ -1379,9 +1869,15 @@ export const dietValues: ReadonlyArray<
 export const evalProfileCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EvalProfile"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const mealPeriodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MealPeriod"]
+> = ["breakfast", "lunch", "snack", "dinner", "late_night"];
 export const placeResultStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PlaceResult"]["status"]
 > = ["PLACED", "SECOND_CONFIRMATION_REQUIRED"];
 export const profileDataCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ProfileData"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const weatherFeelsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Weather"]["feels"]
+> = ["rainy", "hot", "cold", "pleasant"];

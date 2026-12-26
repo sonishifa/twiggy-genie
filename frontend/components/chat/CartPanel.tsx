@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
-import type { Cart } from "@/lib/chat";
+import type { Cart, CartLine } from "@/lib/chat";
 import { rupees } from "@/lib/format";
+import { GroupSharing } from "../group/GroupSharing";
 import { secondaryButton } from "../ui/button";
 import { ErrorMessage } from "../ui/ErrorMessage";
+import { CartItems } from "./CartItems";
 
 type CartPanelProps = {
   cart?: Cart;
   error?: string;
   isBusy: boolean;
-  onChangeQuantity: (dishId: string, quantity: number) => void;
+  onChangeQuantity: (line: CartLine, quantity: number) => void;
+  /** Friends in a group order may have changed the cart. */
+  onSync: () => void;
   /** Missing while there is already an order to confirm. */
   onReview?: () => void;
   children: ReactNode;
@@ -38,43 +42,18 @@ function CartContents({
   cart,
   isBusy,
   onChangeQuantity,
+  onSync,
   onReview,
   children,
 }: CartPanelProps & { cart: Cart }) {
   return (
     <>
       <p className="font-semibold">{cart.restaurant?.name}</p>
-      <ul className="flex flex-col gap-3">
-        {cart.items.map(({ dish_id: dishId, name, quantity, subtotal }) => (
-          <li key={dishId} className="flex items-center justify-between gap-3">
-            <div>
-              <p>{name}</p>
-              <p className="text-muted">{rupees(subtotal)}</p>
-            </div>
-            <div className="flex items-center rounded-full border border-line">
-              <button
-                className="size-11"
-                aria-label={`One less ${name}`}
-                disabled={isBusy}
-                onClick={() => onChangeQuantity(dishId, quantity - 1)}
-              >
-                −
-              </button>
-              <span className="min-w-6 text-center font-semibold">
-                {quantity}
-              </span>
-              <button
-                className="size-11"
-                aria-label={`One more ${name}`}
-                disabled={isBusy}
-                onClick={() => onChangeQuantity(dishId, quantity + 1)}
-              >
-                +
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <CartItems
+        items={cart.items}
+        isBusy={isBusy}
+        onChangeQuantity={onChangeQuantity}
+      />
       <dl className="grid grid-cols-2 gap-y-1 border-t border-line pt-3">
         <dt>Total</dt>
         <dd className="text-right font-semibold">{rupees(cart.total)}</dd>
@@ -96,6 +75,7 @@ function CartContents({
         </button>
       )}
       {children}
+      <GroupSharing onCartMayChange={onSync} />
     </>
   );
 }

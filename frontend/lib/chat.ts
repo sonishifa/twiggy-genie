@@ -1,6 +1,7 @@
 import type { components } from "./api-types";
 
 export type Cart = components["schemas"]["CartView"];
+export type CartLine = components["schemas"]["CartLine"];
 export type Order = components["schemas"]["OrderView"];
 export type Preview = components["schemas"]["Preview"];
 export type PlaceResult = components["schemas"]["PlaceResult"];
@@ -54,6 +55,7 @@ export type ChatAction =
   | { type: "sent"; text: string }
   | { type: "received"; events: ChatEvent[] }
   | { type: "cart"; cart: Cart }
+  | { type: "synced"; cart: Cart }
   | { type: "opened"; cart: Cart; saved?: SavedChat };
 
 const STATUS_TEXT: Record<string, string> = {
@@ -89,6 +91,11 @@ export function chatReducer(chat: Chat, action: ChatAction): Chat {
       return action.events.reduce(applyEvent, chat);
     case "cart":
       return { ...chat, cart: action.cart, toConfirm: undefined };
+    case "synced": {
+      const isSame = JSON.stringify(action.cart) === JSON.stringify(chat.cart);
+      if (isSame || chat.isReplying) return chat;
+      return { ...chat, cart: action.cart, toConfirm: undefined };
+    }
     case "opened":
       if (chat.isReplying) return chat;
       return {
@@ -98,6 +105,16 @@ export function chatReducer(chat: Chat, action: ChatAction): Chat {
         toConfirm: undefined,
       };
   }
+}
+
+/** Genie's whole answer to the last message, once it is complete. */
+export function latestReply({ entries, isReplying }: Chat): string | undefined {
+  if (isReplying) return undefined;
+  const question = entries.findLastIndex(({ kind }) => kind === "user");
+  const texts = entries
+    .slice(question + 1)
+    .filter((entry) => entry.kind === "genie");
+  return texts.map(({ text }) => text).join(" ") || undefined;
 }
 
 function applyEvent(chat: Chat, event: ChatEvent): Chat {

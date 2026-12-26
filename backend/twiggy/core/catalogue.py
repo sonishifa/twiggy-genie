@@ -25,7 +25,7 @@ from twiggy.core.views import (
     RestaurantView,
     SearchResult,
 )
-from twiggy.models import Dish, Profile, Restaurant, User
+from twiggy.models import Dish, GroupMember, Profile, Restaurant, User
 
 DISHES_PER_RESTAURANT = 5
 SPICY_LEVEL = 3
@@ -92,7 +92,7 @@ def search(session: Session, user: User, filters: SearchFilters) -> SearchResult
             eliminated_by = name
         dishes = remaining
 
-    dishes.sort(key=lambda dish: (dish.price > profile.budget, -dish.rating, dish.price, dish.id))
+    dishes = _best_first(dishes, profile)
     return SearchResult(
         restaurants=_group_by_restaurant(dishes, profile)[: filters.limit],
         eliminated_by=eliminated_by,
@@ -100,14 +100,28 @@ def search(session: Session, user: User, filters: SearchFilters) -> SearchResult
     )
 
 
-def menu(session: Session, user: User, restaurant_id: str) -> Menu:
+def allowed_dishes(session: Session, profile: Profile) -> list[Dish]:
+    """Everything this person can order now, best first."""
+    allowed = [
+        dish
+        for dish in _open_dishes_in(session, profile.city)
+        if not blocked_reasons(dish, profile.diet, profile.allergens)
+    ]
+    return _best_first(allowed, profile)
+
+
+def menu(
+    session: Session, user: User, restaurant_id: str, member: GroupMember | None = None
+) -> Menu:
+    """The menu as this user may order from it, or a friend in their group."""
     restaurant = session.get(Restaurant, restaurant_id, options=[selectinload(Restaurant.dishes)])
     if restaurant is None:
         raise DomainError("NOT_FOUND", f"There is no restaurant {restaurant_id}")
     profile = user.profile
+    eater = member or profile
     dishes = []
     for dish in restaurant.dishes:
-        reasons = blocked_reasons(dish, profile.diet, profile.allergens)
+        reasons = blocked_reasons(dish, eater.diet, eater.allergens)
         dishes.append(
             MenuDish(
                 **_dish_match(dish, profile).model_dump(),
@@ -118,7 +132,7 @@ def menu(session: Session, user: User, restaurant_id: str) -> Menu:
     return Menu(
         restaurant=restaurant_view(restaurant),
         dishes=dishes,
-        warnings=allergen_warnings(profile.allergens),
+        warnings=allergen_warnings(eater.allergens),
     )
 
 
@@ -140,6 +154,13 @@ def dish_eta(dish: Dish, profile: Profile) -> int:
     restaurant = dish.restaurant
     return eta_minutes(
         dish.prep_minutes, (restaurant.lat, restaurant.lng), (profile.lat, profile.lng)
+    )
+
+
+def _best_first(dishes: list[Dish], profile: Profile) -> list[Dish]:
+    """Dishes within the usual budget, then the best rated, then the cheapest."""
+    return sorted(
+        dishes, key=lambda dish: (dish.price > profile.budget, -dish.rating, dish.price, dish.id)
     )
 
 

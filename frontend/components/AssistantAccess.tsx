@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { BACKEND_URL } from "@/lib/backend";
 import { useAction } from "@/lib/use-action";
 import { primaryButton, secondaryButton } from "./ui/button";
+import { CopyableText } from "./ui/CopyableText";
 import { ErrorMessage } from "./ui/ErrorMessage";
 
 const MCP_URL = `${BACKEND_URL}/mcp`;
@@ -67,33 +68,6 @@ export function AssistantAccess({
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-function CopyableText({ label, text }: { label: string; text: string }) {
-  const [isCopied, setIsCopied] = useState(false);
-
-  async function copy() {
-    await navigator.clipboard.writeText(text);
-    setIsCopied(true);
-  }
-
-  return (
-    <div className="w-full">
-      <div className="mb-1.5 flex items-baseline justify-between gap-4">
-        <span className="font-semibold">{label}</span>
-        <button
-          onClick={copy}
-          aria-label={`Copy ${label.toLowerCase()}`}
-          className="min-h-6 font-semibold text-leaf"
-        >
-          {isCopied ? "Copied" : "Copy"}
-        </button>
-      </div>
-      <code className="block rounded-lg bg-mist p-3 text-sm break-all">
-        {text}
-      </code>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import {
   type ChatEvent,
   chatReducer,
   EMPTY_CART,
+  latestReply,
   newChat,
   type Order,
   type Preview,
@@ -149,4 +150,28 @@ test("opening the page restores the chat without disturbing a new one", () => {
     entries: idle.entries,
     cart: CART,
   });
+});
+
+test("only a finished answer to the last message is read aloud", () => {
+  const replying = after(token("One dosa."));
+  expect(latestReply(replying)).toBeUndefined();
+  const done = chatReducer(replying, {
+    type: "received",
+    events: [{ type: "done", data: {} }],
+  });
+  expect(latestReply(done)).toBe("One dosa.");
+  expect(latestReply(newChat())).toBeUndefined();
+});
+
+test("checking the cart keeps a preview unless a friend changed something", () => {
+  const ready = after(
+    { type: "preview", data: PREVIEW },
+    { type: "done", data: {} },
+  );
+  expect(chatReducer(ready, { type: "synced", cart: { ...CART } })).toBe(ready);
+  const changed = chatReducer(ready, {
+    type: "synced",
+    cart: { ...CART, total: 629 },
+  });
+  expect(changed.toConfirm).toBeUndefined();
 });

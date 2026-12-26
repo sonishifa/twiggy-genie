@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import { api, ApiError } from "./api";
 import {
   type Cart,
+  type CartLine,
   type ChatEvent,
   chatReducer,
   newChat,
@@ -62,14 +63,23 @@ export function useChat() {
     }
   }
 
-  const changeQuantity = (dishId: string, quantity: number) =>
+  const changeQuantity = (line: CartLine, quantity: number) =>
     run(async () => {
-      const cart = await api<Cart>(`cart/items/${dishId}`, {
+      const body = { quantity, member_id: line.member_id };
+      const cart = await api<Cart>(`cart/items/${line.dish_id}`, {
         method: "PUT",
-        body: { quantity },
+        body,
       });
       dispatch({ type: "cart", cart });
     });
+
+  /** Runs in the background, so a failure is left for the next attempt. */
+  const syncCart = () => {
+    api<Cart>("cart").then(
+      (cart) => dispatch({ type: "synced", cart }),
+      () => undefined,
+    );
+  };
 
   const review = () =>
     run(async () => {
@@ -98,7 +108,16 @@ export function useChat() {
       }
     });
 
-  return { chat, send, cartError, isCartBusy, changeQuantity, review, confirm };
+  return {
+    chat,
+    send,
+    cartError,
+    isCartBusy,
+    changeQuantity,
+    syncCart,
+    review,
+    confirm,
+  };
 }
 
 /** Text arrives in many small pieces, so draw at most once per frame. */

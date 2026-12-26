@@ -20,18 +20,23 @@ export const ALLERGEN_LABELS: Record<string, string> = {
   shellfish: "Shellfish",
 };
 
-export function profileFromForm(form: FormData) {
-  const text = (name: string) => String(form.get(name));
-  const otherAllergens = text("otherAllergens")
+export function dietFromForm(form: FormData) {
+  const otherAllergens = String(form.get("otherAllergens"))
     .split(",")
     .map((allergen) => allergen.trim())
     .filter(Boolean);
   return {
-    name: text("name"),
-    address: text("address"),
-    city: text("city"),
-    diet: text("diet"),
+    diet: String(form.get("diet")),
     allergens: [...form.getAll("allergens").map(String), ...otherAllergens],
+  };
+}
+
+export function profileFromForm(form: FormData) {
+  return {
+    name: String(form.get("name")),
+    address: String(form.get("address")),
+    city: String(form.get("city")),
     budget: Number(form.get("budget")),
+    ...dietFromForm(form),
   };
 }

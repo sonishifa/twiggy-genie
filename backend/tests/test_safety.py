@@ -55,6 +55,7 @@ def test_unrelated_allergen_does_not_block():
         (["tree-nut"], ["tree_nut"]),
         (["Peanut allergy"], ["peanut"]),
         (["moongfali"], ["peanut"]),
+        (["मूंगफली"], ["peanut"]),
         (["soy", " Soya "], ["soy"]),
         (["fish"], ["fish"]),
         (["milk and tree nuts"], ["dairy", "tree_nut"]),

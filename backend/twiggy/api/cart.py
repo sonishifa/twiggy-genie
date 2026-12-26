@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -16,6 +18,7 @@ class NewItem(BaseModel):
 
 class QuantityChange(BaseModel):
     quantity: int
+    member_id: UUID | None = None
 
 
 @router.get("")
@@ -32,4 +35,4 @@ def add_item(body: NewItem, user: CurrentUser, session: SessionDep) -> CartView:
 def change_quantity(
     dish_id: str, body: QuantityChange, user: CurrentUser, session: SessionDep
 ) -> CartView:
-    return cart.set_quantity(session, user, dish_id, body.quantity)
+    return cart.set_quantity(session, user, dish_id, body.quantity, body.member_id)
