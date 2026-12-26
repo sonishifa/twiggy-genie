@@ -1,9 +1,11 @@
 import { api } from "@/lib/api";
 import type { SavedProfile } from "@/lib/profile";
 import { useSubmit } from "@/lib/use-action";
+import { Genie } from "../brand/Genie";
 import { DietChoice } from "../DietChoice";
-import { LocationFields } from "../LocationFields";
+import { LocationFields } from "../location/LocationFields";
 import { primaryButton } from "../ui/button";
+import { card } from "../ui/card";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { Composer } from "./Composer";
 import { UserMessage } from "./UserMessage";
@@ -34,11 +36,14 @@ export function FirstVisit({
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
-      <h1 className="text-4xl">Hi {profile.name}!</h1>
+      <div className="flex items-end gap-3">
+        <Genie className="h-24 shrink-0" />
+        <h1 className="pb-3 text-4xl">Hi {profile.name}!</h1>
+      </div>
       {message && <UserMessage text={message} />}
       <form
         onSubmit={onSubmit}
-        className="flex flex-col gap-5 rounded-2xl bg-mist p-5"
+        className={`${card} flex flex-col gap-5 sm:p-7`}
       >
         <p>
           {message

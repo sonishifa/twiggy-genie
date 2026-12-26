@@ -13,6 +13,7 @@ from twiggy.api.deps import AnyUser, CurrentUser, SessionDep, StreamingUser
 from twiggy.api.streaming import event_stream
 from twiggy.core import orders
 from twiggy.core.lifecycle import order_feed
+from twiggy.core.tracking import Delivery, follow
 from twiggy.core.views import OrderUpdate, OrderView, PlaceResult, Preview
 from twiggy.db import get_engine
 
@@ -82,6 +83,11 @@ def _updates_after(user_id: UUID, update_id: int) -> list[OrderUpdate]:
 @router.get("/{order_id}")
 def track_order(order_id: str, user: CurrentUser, session: SessionDep) -> OrderView:
     return orders.track(session, user, order_id)
+
+
+@router.get("/{order_id}/tracking")
+def follow_delivery(order_id: str, user: CurrentUser, session: SessionDep) -> Delivery:
+    return follow(session, user, order_id)
 
 
 @router.post("/{order_id}/cancel")

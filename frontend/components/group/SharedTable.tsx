@@ -1,3 +1,4 @@
+import { card } from "../ui/card";
 import { rupees } from "@/lib/format";
 import type { GroupTable } from "@/lib/group";
 
@@ -6,7 +7,7 @@ export function SharedTable({ table }: { table: GroupTable }) {
   return (
     <section
       aria-label="Everyone's dishes"
-      className="flex flex-col gap-4 rounded-2xl border border-line p-5 md:self-start"
+      className={`${card} flex flex-col gap-4 md:self-start`}
     >
       <h2 className="text-2xl">Everyone&apos;s dishes</h2>
       <ul className="flex flex-col gap-2">

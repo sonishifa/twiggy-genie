@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { rupees } from "@/lib/format";
 import type { GroupTable, Menu } from "@/lib/group";
 import { useAction } from "@/lib/use-action";
+import { DishPhoto } from "../ui/DishPhoto";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { QuantityStepper } from "../ui/QuantityStepper";
 
@@ -54,8 +55,13 @@ export function FriendMenu({ code, table, onChange }: FriendMenuProps) {
             key={dish.id}
             className="flex items-center justify-between gap-4 py-3"
           >
-            <div>
-              <p className="font-semibold">{dish.name}</p>
+            <DishPhoto
+              dish={dish.name}
+              sizes="80px"
+              className="size-20 rounded-2xl"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="leading-tight font-semibold">{dish.name}</p>
               <p className="text-muted">{rupees(dish.price)}</p>
             </div>
             <QuantityStepper

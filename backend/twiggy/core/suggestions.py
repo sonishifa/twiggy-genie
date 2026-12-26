@@ -12,7 +12,7 @@ from twiggy.core.meals import MealPeriod, meal_period
 from twiggy.core.weather import Weather, current_weather
 from twiggy.models import Dish, User
 
-MOST_SUGGESTIONS = 3
+MOST_SUGGESTIONS = 4
 _FOR_MEAL = {
     MealPeriod.BREAKFAST: ["Idli Sambar", "Masala Dosa", "Medu Vada", "Rava Upma", "Aloo Paratha"],
     MealPeriod.LUNCH: ["Thali", "Biryani", "Chole Bhature", "Lemon Rice", "Fish Fry"],
@@ -64,12 +64,12 @@ def suggest(session: Session, user: User) -> Suggestions:
 
 
 def _choose(dishes: list[Dish], period: MealPeriod, weather: Weather | None) -> list[Dish]:
-    """One dish for the weather, then dishes for the meal, then whatever is rated best."""
+    """One for the weather, then for the meal, then the best rated. Sizes count as one dish."""
     for_weather = _named(dishes, _FOR_WEATHER[weather.feels] if weather else [])
     for_meal = _named(dishes, _FOR_MEAL[period])
     chosen: dict[str, Dish] = {}
     for dish in chain(islice(for_weather, 1), for_meal, dishes):
-        chosen.setdefault(dish.name, dish)
+        chosen.setdefault(dish.name.split(" (")[0], dish)
         if len(chosen) == MOST_SUGGESTIONS:
             break
     return list(chosen.values())

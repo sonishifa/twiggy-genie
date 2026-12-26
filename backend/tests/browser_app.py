@@ -1,7 +1,7 @@
 """The real app with a scripted Genie, for the website's browser tests."""
 
 from twiggy.agent.llm import TextDelta, ToolCall
-from twiggy.core import weather
+from twiggy.core import maps, weather
 from twiggy.core.errors import DomainError
 from twiggy.main import create_app
 
@@ -35,4 +35,10 @@ class ScriptedLLM:
 
 app = create_app()
 app.state.genie.llm = ScriptedLLM()
+maps._fetch_address = lambda point: {"address": {"road": "Church Street"}}
+maps._fetch_route = lambda origin, destination: [
+    list(origin),
+    [origin[0], destination[1]],
+    list(destination),
+]
 weather._fetch = lambda city: {"temperature_2m": 22, "weather_code": 61}

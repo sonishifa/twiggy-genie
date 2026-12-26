@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 order_feed = OrderFeed()
 
 
-def _stage_starts() -> list[tuple[OrderStatus, timedelta]]:
+def stage_starts() -> list[tuple[OrderStatus, timedelta]]:
     """How long after placement each stage begins."""
     settings = get_settings()
     accepted = settings.placed_seconds
@@ -53,7 +53,7 @@ def advance(order: Order, now: datetime) -> None:
     if order.status in FINAL_STATUSES:
         return
     recorded = {event.status for event in order.events}
-    for status, start in _stage_starts():
+    for status, start in stage_starts():
         if status not in recorded and order.placed_at + start <= now:
             record(order, status, order.placed_at + start)
 

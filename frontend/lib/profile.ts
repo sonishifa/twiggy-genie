@@ -36,11 +36,18 @@ export function dietFromForm(form: FormData) {
   };
 }
 
+/** Without a pin, the server uses the middle of the city. */
+function pinFromForm(form: FormData) {
+  if (!form.has("lat")) return {};
+  return { lat: Number(form.get("lat")), lng: Number(form.get("lng")) };
+}
+
 export function profileFromForm(form: FormData) {
   return {
     name: String(form.get("name")),
     address: String(form.get("address")),
     city: String(form.get("city")),
+    ...pinFromForm(form),
     budget: Number(form.get("budget")) || null,
     ...dietFromForm(form),
   };

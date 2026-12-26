@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { type SubmitEvent, useState } from "react";
 import { api } from "@/lib/api";
 import type { SavedProfile } from "@/lib/profile";
-import { useSubmit } from "@/lib/use-action";
-import { LocationFields } from "../LocationFields";
+import { useAction } from "@/lib/use-action";
 import { primaryButton, secondaryButton } from "../ui/button";
 import { ErrorMessage } from "../ui/ErrorMessage";
+import { Icon } from "../ui/Icon";
+import { LocationFields } from "./LocationFields";
+import { SaveAs } from "./SaveAs";
+import { type SavedAddress, SavedAddresses } from "./SavedAddresses";
 
 type DeliverToProps = {
   profile: SavedProfile;
@@ -21,40 +24,53 @@ export function DeliverTo({
   onChange,
 }: DeliverToProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { error, isPending, onSubmit } = useSubmit(async (form) => {
-    const body = Object.fromEntries(form);
+  const { error, isPending, run } = useAction();
+
+  const deliverTo = async (body: unknown) => {
     onChange(
       await api<SavedProfile>("profile/location", { method: "PUT", body }),
     );
     setIsOpen(false);
-  });
+  };
+  const pick = ({ address, city, lat, lng }: SavedAddress) =>
+    run(() => deliverTo({ address, city, lat, lng }));
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    run(async () => {
+      if (body.label) await api("addresses", { method: "POST", body });
+      await deliverTo(body);
+    });
+  }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex shrink-0 flex-col bg-jamun px-5 text-white md:px-8 md:pt-3">
       <button
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="flex min-h-11 max-w-full items-center gap-2 self-start"
       >
-        <span className="text-muted">Deliver to</span>
+        <Icon name="pin" className="size-6 text-mango" />
+        <span className="shrink-0">Deliver to</span>
         <span className="truncate font-semibold">
           {profile.address}, {profile.city}
         </span>
-        <span aria-hidden className="text-muted">
-          ▾
-        </span>
+        <Icon name="down" className="size-5" />
       </button>
       {isOpen && (
         <form
-          onSubmit={onSubmit}
-          className="flex flex-col gap-4 rounded-2xl bg-mist p-5"
+          onSubmit={submit}
+          className="mt-1 mb-4 max-h-[70dvh] overflow-y-auto rounded-3xl bg-card p-5 text-ink"
         >
+          <SavedAddresses isBusy={isBusy || isPending} onPick={pick} />
           <LocationFields
             profile={profile}
             hint={
               hasCart ? "Choosing another city empties your cart." : undefined
             }
           />
+          <SaveAs />
           <ErrorMessage>{error}</ErrorMessage>
           <div className="flex gap-3">
             <button className={primaryButton} disabled={isBusy || isPending}>

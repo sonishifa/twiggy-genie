@@ -3,6 +3,7 @@
 import { api } from "@/lib/api";
 import { startFresh } from "@/lib/start-fresh";
 import { useAction } from "@/lib/use-action";
+import { secondaryButton } from "./ui/button";
 import { ErrorMessage } from "./ui/ErrorMessage";
 
 export function LogoutButton() {
@@ -17,11 +18,7 @@ export function LogoutButton() {
   return (
     <div className="flex items-center gap-4">
       <ErrorMessage>{error}</ErrorMessage>
-      <button
-        onClick={logOut}
-        disabled={isPending}
-        className="min-h-11 font-semibold text-muted"
-      >
+      <button onClick={logOut} disabled={isPending} className={secondaryButton}>
         Log out
       </button>
     </div>

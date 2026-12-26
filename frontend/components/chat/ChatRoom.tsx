@@ -1,11 +1,14 @@
 import { latestReply } from "@/lib/chat";
 import type { SavedProfile } from "@/lib/profile";
 import { useChat } from "@/lib/use-chat";
+import { DeliverTo } from "../location/DeliverTo";
+import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
 import { Composer } from "./Composer";
-import { ConfirmButton } from "./ConfirmButton";
+import { Checkout } from "./Checkout";
+import { CheckoutCard } from "./CheckoutCard";
 import { Conversation } from "./Conversation";
-import { DeliverTo } from "./DeliverTo";
+import { Hero } from "./Hero";
 import { Suggestions } from "./Suggestions";
 
 type ChatRoomProps = {
@@ -31,19 +34,21 @@ export function ChatRoom({
     confirm,
   } = useChat(firstMessage);
   const isBusy = isCartBusy || chat.isReplying;
-  const confirmButton = chat.toConfirm && (
-    <ConfirmButton
-      confirmation={chat.toConfirm}
-      isBusy={isBusy}
-      onConfirm={confirm}
-    />
-  );
+  const isNew = chat.entries.length === 0;
+  const checkout = chat.toConfirm &&
+    chat.cart && {
+      confirmation: chat.toConfirm,
+      cart: chat.cart,
+      address: profile.address!,
+      isBusy,
+      onConfirm: confirm,
+    };
 
   return (
-    <div className="grid gap-6 md:h-full md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
+    <div className="grid grid-cols-1 gap-6 md:h-full md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
       <section
         aria-label="Chat with Genie"
-        className="flex h-[calc(100dvh-9.5rem)] min-h-0 flex-col gap-3 md:h-full"
+        className={`-mx-5 -mt-6 flex min-h-0 flex-col md:mx-0 md:mt-0 md:h-full md:overflow-y-auto md:rounded-3xl md:bg-card md:shadow-lg md:shadow-jamun/10 ${isNew ? "" : "h-[calc(100dvh-7.75rem)]"}`}
       >
         <DeliverTo
           profile={profile}
@@ -54,17 +59,28 @@ export function ChatRoom({
             loadCart();
           }}
         />
-        {chat.entries.length === 0 ? (
-          <Suggestions key={profile.city} onPick={send} />
+        {isNew ? (
+          <Hero name={profile.name.split(" ")[0]} />
         ) : (
-          <Conversation chat={chat} onRetry={send} />
+          <Conversation chat={chat} onRetry={send}>
+            {checkout && <CheckoutCard {...checkout} />}
+          </Conversation>
         )}
-        <div className="md:hidden">{confirmButton}</div>
-        <Composer
-          isBusy={chat.isReplying}
-          latestReply={latestReply(chat)}
-          onSend={send}
-        />
+        {!isNew && !checkout && chat.cart?.restaurant && (
+          <CartBar cart={chat.cart} />
+        )}
+        <div className={`px-5 pb-3 md:px-8 ${isNew ? "-mt-7" : "pt-2"}`}>
+          <Composer
+            isBusy={chat.isReplying}
+            latestReply={latestReply(chat)}
+            onSend={send}
+          />
+        </div>
+        {isNew && (
+          <div className="px-5 md:px-8">
+            <Suggestions key={profile.city} onPick={send} />
+          </div>
+        )}
       </section>
       <CartPanel
         cart={chat.cart}
@@ -74,7 +90,11 @@ export function ChatRoom({
         onSync={syncCart}
         onReview={chat.toConfirm ? undefined : review}
       >
-        <div className="hidden md:block">{confirmButton}</div>
+        {checkout && (
+          <div className="hidden md:block">
+            <Checkout {...checkout} />
+          </div>
+        )}
       </CartPanel>
     </div>
   );

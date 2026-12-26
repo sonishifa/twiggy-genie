@@ -6,7 +6,7 @@ import { profileFromForm, type SavedProfile } from "@/lib/profile";
 import { useSubmit } from "@/lib/use-action";
 import { AllergyFields } from "./AllergyFields";
 import { DietChoice } from "./DietChoice";
-import { LocationFields } from "./LocationFields";
+import { LocationFields } from "./location/LocationFields";
 import { primaryButton } from "./ui/button";
 import { ErrorMessage } from "./ui/ErrorMessage";
 import { TextField } from "./ui/Field";

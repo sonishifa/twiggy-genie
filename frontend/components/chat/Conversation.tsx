@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Chat, ChatEntry } from "@/lib/chat";
 import { rupees } from "@/lib/format";
 import { secondaryButton } from "../ui/button";
@@ -9,9 +10,12 @@ import { UserMessage } from "./UserMessage";
 export function Conversation({
   chat,
   onRetry,
+  children,
 }: {
   chat: Chat;
   onRetry: (text: string) => void;
+  /** Shown after the last message. */
+  children: ReactNode;
 }) {
   const { entries, isReplying } = chat;
   const lastQuestion = entries.findLast((entry) => entry.kind === "user");
@@ -19,11 +23,11 @@ export function Conversation({
 
   return (
     // A reversed column keeps the newest message in view as it grows.
-    <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-5 md:px-8">
       <div
         role="log"
         aria-busy={isReplying}
-        className="mt-auto flex flex-col gap-3 py-2"
+        className="mt-auto flex flex-col gap-3 py-4"
       >
         {entries.map((entry, index) => (
           <Entry key={index} entry={entry} />
@@ -39,6 +43,7 @@ export function Conversation({
             Try again
           </button>
         )}
+        {children}
       </div>
     </div>
   );
@@ -50,7 +55,7 @@ function Entry({ entry }: { entry: ChatEntry }) {
       return <UserMessage text={entry.text} />;
     case "genie":
       return (
-        <p className="max-w-[85%] self-start rounded-2xl bg-mist px-4 py-3 wrap-anywhere whitespace-pre-wrap">
+        <p className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-mist px-4 py-3 wrap-anywhere whitespace-pre-wrap">
           <BoldText>{entry.text.trim()}</BoldText>
         </p>
       );
@@ -58,14 +63,17 @@ function Entry({ entry }: { entry: ChatEntry }) {
       return <ToolTrace entry={entry} />;
     case "order":
       return (
-        <div className="self-start rounded-2xl bg-mango px-4 py-3">
+        <div className="self-start rounded-2xl rounded-bl-md bg-mango px-4 py-3">
           <p className="font-semibold">
             Order placed · {rupees(entry.order.total)}
           </p>
           <p>
             {entry.order.restaurant_name}, in about {entry.order.eta_minutes}{" "}
             minutes.{" "}
-            <Link href="/orders" className="font-semibold underline">
+            <Link
+              href={`/orders/${entry.order.id}`}
+              className="font-semibold underline"
+            >
               Track it
             </Link>
           </p>

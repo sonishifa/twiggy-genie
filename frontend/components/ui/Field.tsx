@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 
 const CONTROL =
-  "min-h-11 w-full rounded-lg border border-line bg-paper px-3 text-base";
+  "min-h-12 w-full rounded-2xl border border-line bg-card px-4 text-base";
 
 type FieldProps = { label: string; hint?: string };
 type ControlProps = {
@@ -77,7 +77,7 @@ export function SelectField({
           </select>
           <span
             aria-hidden
-            className="pointer-events-none absolute top-2.5 right-3 text-muted"
+            className="pointer-events-none absolute top-3 right-4 text-muted"
           >
             ▾
           </span>

@@ -130,7 +130,9 @@ test("an order can be cancelled before it is prepared", async ({ page }) => {
   await confirmButton(page).click();
   await log(page).getByRole("link", { name: "Track it" }).click();
   await page.getByRole("button", { name: "Cancel order" }).click();
-  await expect(page.getByRole("article")).toContainText("Cancelled");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "This order was cancelled",
+  );
   await expect(page.getByRole("button", { name: "Cancel order" })).toBeHidden();
 });
 
@@ -172,4 +174,30 @@ test("updates missed while on another page are there on return", async ({
   });
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(log(page)).toContainText("has been delivered");
+});
+
+test("the rider can be followed on a map until the food arrives", async ({
+  page,
+}) => {
+  await say(page, "a dosa please");
+  await expect(confirmButton(page).filter({ visible: true })).toBeVisible();
+  await expect(
+    page.getByText("Cash on delivery").filter({ visible: true }),
+  ).toBeVisible();
+  await confirmButton(page).click();
+  await log(page).getByRole("link", { name: "Track it" }).click();
+
+  const map = page.getByRole("region", { name: "Map of your delivery" });
+  const step = page.locator("[aria-current=step]");
+  await expect(step).toHaveText("Placed");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "minutes away",
+  );
+  await expect(map.getByTitle("Your address")).toBeVisible();
+  await expect(map.getByTitle("Your rider")).toHaveCount(0);
+  await expect(map.getByTitle("Your rider")).toBeVisible({ timeout: 10_000 });
+  await expect(step).toHaveText("Delivered", { timeout: STAGE_TIMEOUT });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Delivered. Enjoy!",
+  );
 });

@@ -89,13 +89,13 @@ def place(session: Session, user: User, confirmation_id: str) -> PlaceResult:
     order = _create_order(session, user, cart, confirmation.total)
     run_after_commit(session, lambda: lifecycle.ticker.ensure_running())
     return PlaceResult(
-        status="PLACED", message=f"Order {order.id} is placed", order=_order_view(order)
+        status="PLACED", message=f"Order {order.id} is placed", order=order_view(order)
     )
 
 
 def track(session: Session, user: User, order_id: str | None = None) -> OrderView:
     """The given order, or the user's latest one."""
-    return _order_view(_load_current_order(session, user, order_id))
+    return order_view(load_current_order(session, user, order_id))
 
 
 def recent(session: Session, user: User, limit: int = RECENT_ORDERS) -> list[OrderView]:
@@ -103,7 +103,7 @@ def recent(session: Session, user: User, limit: int = RECENT_ORDERS) -> list[Ord
     now = clock.utc_now()
     for order in orders:
         lifecycle.advance(order, now)
-    return [_order_view(order) for order in orders]
+    return [order_view(order) for order in orders]
 
 
 def latest_update_id(session: Session, user_id: UUID) -> int:
@@ -121,20 +121,20 @@ def updates_after(session: Session, user_id: UUID, update_id: int) -> list[Order
         .options(*_ORDER_DETAILS)
     )
     return [
-        OrderUpdate(id=event.id, status=event.status, order=_order_view(order))
+        OrderUpdate(id=event.id, status=event.status, order=order_view(order))
         for event, order in rows
     ]
 
 
 def cancel(session: Session, user: User, order_id: str) -> OrderView:
-    order = _load_current_order(session, user, order_id)
+    order = load_current_order(session, user, order_id)
     if order.status not in lifecycle.CANCELLABLE_STATUSES:
         raise DomainError(
             "NOT_CANCELLABLE", f"This order is {order.status} and can no longer be cancelled"
         )
     lifecycle.record(order, OrderStatus.CANCELLED, clock.utc_now())
     session.flush()
-    return _order_view(order)
+    return order_view(order)
 
 
 def _check_cart(cart: Cart, profile: Profile, avoid_allergens: Sequence[str] = ()) -> None:
@@ -204,6 +204,8 @@ def _create_order(session: Session, user: User, cart: Cart, total: int) -> Order
         restaurant=cart.restaurant,
         total=total,
         address=user.profile.address,
+        lat=user.profile.lat,
+        lng=user.profile.lng,
         eta_minutes=cart_view(cart, user.profile).eta_minutes,
         placed_at=now,
         items=[
@@ -235,7 +237,7 @@ def _orders_of(user: User) -> Select[Order]:
     )
 
 
-def _load_current_order(session: Session, user: User, order_id: str | None) -> Order:
+def load_current_order(session: Session, user: User, order_id: str | None) -> Order:
     query = _orders_of(user).limit(1).with_for_update(of=Order)
     if order_id is not None:
         query = query.where(Order.id == order_id)
@@ -247,7 +249,7 @@ def _load_current_order(session: Session, user: User, order_id: str | None) -> O
     return order
 
 
-def _order_view(order: Order) -> OrderView:
+def order_view(order: Order) -> OrderView:
     return OrderView(
         id=order.id,
         status=order.status,

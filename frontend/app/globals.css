@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #ffffff;
-  --color-ink: #12261d;
-  --color-muted: #566a60;
-  --color-line: #d5dfd9;
-  --color-mist: #f0f5f2;
-  --color-leaf: #17694a;
-  --color-leaf-dark: #0f4d36;
-  --color-mango: #ffb627;
+  --color-paper: #fdf7fc;
+  --color-card: #ffffff;
+  --color-ink: #2f1036;
+  --color-muted: #6f5576;
+  --color-line: #ead8ed;
+  --color-mist: #f3e3f5;
+  --color-jamun: #5a1a66;
+  --color-jamun-dark: #43104d;
+  --color-lilac: #b57fd0;
+  --color-mango: #ffc83a;
+  --color-mango-dark: #f5b81c;
   --color-chilli: #b3261e;
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
@@ -25,10 +28,14 @@
 
   h1,
   h2 {
-    @apply font-display font-bold tracking-tight text-balance;
+    @apply font-display leading-tight font-bold text-balance;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-leaf;
+    @apply outline-2 outline-offset-2 outline-jamun;
+  }
+
+  .bg-jamun :focus-visible {
+    @apply outline-mango;
   }
 }

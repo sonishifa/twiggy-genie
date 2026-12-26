@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Group order" };
 
 export default function GroupPage({ params }: PageProps<"/g/[code]">) {
   return (
-    <Suspense fallback={<p>Loading…</p>}>
+    <Suspense fallback={null}>
       <GroupFromLink params={params} />
     </Suspense>
   );

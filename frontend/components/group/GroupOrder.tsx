@@ -30,7 +30,11 @@ export function GroupOrder({ code }: { code: string }) {
   usePolling(refresh, !visit || visit.group.is_open);
 
   if (!visit)
-    return error ? <ErrorMessage>{error}</ErrorMessage> : <p>Loading…</p>;
+    return (
+      <div className="mx-auto max-w-6xl px-5 pt-8">
+        {error ? <ErrorMessage>{error}</ErrorMessage> : <p>Loading…</p>}
+      </div>
+    );
   const {
     host_name: host,
     restaurant_name: restaurant,
@@ -38,7 +42,7 @@ export function GroupOrder({ code }: { code: string }) {
   } = visit.group;
 
   return (
-    <div className="flex flex-col gap-6 pt-4">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-8 pb-16">
       <h1 className="text-4xl">
         {host} is ordering{restaurant && ` from ${restaurant}`}
       </h1>

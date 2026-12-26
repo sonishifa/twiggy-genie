@@ -14,6 +14,7 @@
     "types": "uv run --project ../backend python ../backend/scripts/export_openapi.py | openapi-typescript --enum-values -o lib/api-types.ts && prettier --write lib/api-types.ts"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",

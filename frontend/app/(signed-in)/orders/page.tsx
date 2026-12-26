@@ -26,7 +26,7 @@ async function OrderList() {
     return (
       <p className="text-muted">
         Nothing ordered yet.{" "}
-        <Link href="/chat" className="font-semibold text-leaf underline">
+        <Link href="/chat" className="font-semibold text-jamun underline">
           Ask Genie for something
         </Link>
       </p>

@@ -84,6 +84,19 @@ class Profile(Base):
     user: Mapped[User] = relationship(back_populates="profile")
 
 
+class SavedAddress(Base):
+    __tablename__ = "saved_addresses"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = owned_by("users.id", index=True)
+    label: Mapped[str]
+    address: Mapped[str]
+    city: Mapped[str]
+    lat: Mapped[float]
+    lng: Mapped[float]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.clock_timestamp())
+
+
 class Token(Base):
     __tablename__ = "tokens"
 
@@ -200,6 +213,11 @@ class Order(Base):
     status: Mapped[str]
     total: Mapped[int]
     address: Mapped[str]
+    # Missing on orders placed before live maps.
+    lat: Mapped[float | None]
+    lng: Mapped[float | None]
+    # The road from the restaurant, kept so the routing service is asked once.
+    route: Mapped[list[list[float]] | None] = mapped_column(JSONB(none_as_null=True))
     eta_minutes: Mapped[int]
     placed_at: Mapped[datetime]
 

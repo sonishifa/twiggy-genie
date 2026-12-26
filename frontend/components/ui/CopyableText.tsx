@@ -17,7 +17,7 @@ export function CopyableText({ label, text }: { label: string; text: string }) {
         <button
           onClick={copy}
           aria-label={`Copy ${label.toLowerCase()}`}
-          className="min-h-6 font-semibold text-leaf"
+          className="min-h-6 font-semibold text-jamun"
         >
           {isCopied ? "Copied" : "Copy"}
         </button>

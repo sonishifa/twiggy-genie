@@ -18,7 +18,7 @@ export function OrderStatus({ status }: { status: string }) {
         <li
           key={stage}
           aria-current={index === current ? "step" : undefined}
-          className={`border-t-4 pt-1.5 ${index <= current ? "border-leaf" : "border-line text-muted"} ${index === current ? "font-semibold" : ""}`}
+          className={`border-t-4 pt-1.5 ${index <= current ? "border-jamun" : "border-line text-muted"} ${index === current ? "font-semibold" : ""}`}
         >
           {label}
         </li>

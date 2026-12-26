@@ -31,7 +31,10 @@ export function GenieChat() {
         profile={profile}
         message={firstMessage}
         onMessage={setFirstMessage}
-        onReady={setProfile}
+        onReady={(ready) => {
+          setProfile(ready);
+          window.scrollTo(0, 0);
+        }}
       />
     );
   return (

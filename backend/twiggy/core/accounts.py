@@ -21,13 +21,12 @@ from sqlalchemy.orm import Session, joinedload
 
 from twiggy.core import clock
 from twiggy.core.cart import empty_cart
-from twiggy.core.cities import CITY_CENTRES, resolve_city
+from twiggy.core.cities import CITY_CENTRES, CITY_RADIUS_KM, resolve_city
 from twiggy.core.errors import DomainError
 from twiggy.core.eta import distance_km
 from twiggy.core.safety import normalise_allergens
 from twiggy.models import Cart, Diet, Profile, Token, TokenKind, User
 
-CITY_RADIUS_KM = 50
 TOKEN_LIFETIMES = {
     TokenKind.SESSION: timedelta(days=7),
     TokenKind.MCP: timedelta(days=90),

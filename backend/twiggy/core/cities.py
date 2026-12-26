@@ -9,6 +9,9 @@ CITY_CENTRES: dict[str, Coordinates] = {
     "Pune": (18.5116, 73.8745),
 }
 
+# How far from a city's centre Twiggy still counts as inside it.
+CITY_RADIUS_KM = 50
+
 _OTHER_NAMES = {
     "bangalore": "Bengaluru",
     "bombay": "Mumbai",

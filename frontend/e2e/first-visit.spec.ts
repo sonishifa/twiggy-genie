@@ -16,6 +16,7 @@ test("a request made before the two questions is answered after them", async ({
     "Mysore Masala Dosa",
   );
   await expect(page.getByRole("log").getByText("a dosa please")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Deliver to" })).toBeVisible();

@@ -19,7 +19,7 @@ from alembic import command
 from tests.mcp_support import connect
 from twiggy.api.deps import get_session
 from twiggy.config import BACKEND_DIR, get_settings
-from twiggy.core import lifecycle, weather
+from twiggy.core import lifecycle, maps, weather
 from twiggy.core.accounts import ProfileData, create_user, issue_token
 from twiggy.db import get_engine
 from twiggy.main import create_app
@@ -147,6 +147,16 @@ def forecast(monkeypatch):
     monkeypatch.setattr(weather, "_fetch", fetch)
     monkeypatch.setattr(weather, "_cache", {})
     return fetch
+
+
+@pytest.fixture(autouse=True, name="maps")
+def map_services(monkeypatch):
+    """Replaces the address and road services. Set a return value or error as needed."""
+    offline = httpx2.ConnectError("no network in tests")
+    services = SimpleNamespace(address=Mock(side_effect=offline), route=Mock(side_effect=offline))
+    monkeypatch.setattr(maps, "_fetch_address", services.address)
+    monkeypatch.setattr(maps, "_fetch_route", services.route)
+    return services
 
 
 @pytest.fixture

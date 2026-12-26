@@ -35,6 +35,7 @@ class RateLimits:
         self.login_per_email = RateLimiter(10)
         self.login_per_ip = RateLimiter(60)
         self.eval_token_per_ip = RateLimiter(120)
+        self.places_per_user = RateLimiter(30)
 
 
 def get_rate_limits(request: Request) -> RateLimits:

@@ -93,13 +93,20 @@ def test_suggestions_always_fit_the_profile(db, make_user, clock, hour, city):
     clock.now = at_ist(hour)
     user = make_user(diet="jain", allergens=["dairy", "peanut"], city=city, budget=300)
     shown = suggest(db, user).dishes
-    assert 1 <= len(shown) <= 3
-    assert len({dish.name for dish in shown}) == len(shown)
+    assert 1 <= len(shown) <= 4
+    assert len({dish.name.split(" (")[0] for dish in shown}) == len(shown)
     for dish in shown:
         stored = db.get_one(Dish, dish.dish_id)
         assert stored.jain_friendly and stored.restaurant.is_open
         assert stored.restaurant.city == city
         assert not {"dairy", "peanut"} & set(stored.allergens)
+
+
+def test_sizes_of_one_dish_are_suggested_once(db, make_user, clock):
+    clock.now = at_ist(8)
+    names = [dish.name.split(" (")[0] for dish in suggest(db, make_user()).dishes]
+    assert len(names) == 4
+    assert len(set(names)) == 4
 
 
 def test_suggestions_over_http(client, make_user, auth_headers):

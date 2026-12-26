@@ -97,7 +97,7 @@ test("dishes for the moment are shown and start an order", async ({ page }) => {
   const moment = page.getByRole("region", { name: "Good right now" });
   await expect(moment).toContainText("on a rainy day · 22°C");
   const dish = moment.getByRole("button").first();
-  const name = await dish.locator("span").first().innerText();
+  const name = await dish.locator("strong").innerText();
   await dish.click();
   await expect(page.getByRole("log")).toContainText(`${name} from`);
 });

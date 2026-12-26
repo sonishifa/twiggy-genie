@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
-import { rupees } from "@/lib/format";
+import { DishTile } from "./DishTile";
 
 type Moment = components["schemas"]["Suggestions"];
 
@@ -28,8 +28,7 @@ export function Suggestions({ onPick }: { onPick: (text: string) => void }) {
   }, []);
 
   return (
-    <div className="flex flex-1 flex-col justify-center gap-5 overflow-y-auto py-2">
-      <h1 className="text-4xl">What are you hungry for?</h1>
+    <div className="flex flex-col gap-5 pt-2 pb-5">
       {moment && <MomentDishes moment={moment} onPick={onPick} />}
       <ul className="flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (
@@ -55,9 +54,10 @@ function MomentDishes({
   onPick: (text: string) => void;
 }) {
   return (
-    <section aria-label="Good right now" className="flex flex-col gap-3">
-      <p className="text-muted">
-        Good for {PERIODS[period]}
+    <section aria-label="Good right now">
+      <h2 className="text-2xl">Good right now</h2>
+      <p className="mb-3 text-muted">
+        For {PERIODS[period]}
         {weather && (
           <>
             {weather.feels !== "pleasant" && ` on a ${weather.feels} day`} ·{" "}
@@ -68,23 +68,13 @@ function MomentDishes({
           </>
         )}
       </p>
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {dishes.map((dish) => (
           <li key={dish.dish_id}>
-            <button
-              onClick={() =>
-                onPick(`${dish.name} from ${dish.restaurant_name}`)
-              }
-              className="h-full w-full rounded-2xl border border-line p-4 text-left hover:bg-mist"
-            >
-              <span className="block font-semibold">{dish.name}</span>
-              <span className="block text-sm text-muted">
-                {dish.restaurant_name}
-              </span>
-              <span className="mt-2 block">
-                {rupees(dish.price)} · {dish.eta_minutes} min
-              </span>
-            </button>
+            <DishTile
+              dish={dish}
+              onPick={() => onPick(`${dish.name} from ${dish.restaurant_name}`)}
+            />
           </li>
         ))}
       </ul>

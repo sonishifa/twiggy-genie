@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Baloo_2, Figtree } from "next/font/google";
 import "./globals.css";
 
-const heading = Bricolage_Grotesque({
+const heading = Baloo_2({
   variable: "--font-heading",
   subsets: ["latin"],
 });

@@ -110,7 +110,7 @@ test("delivery updates appear in the chat, and a new order only once", () => {
   }
   expect(after(update("OUT_FOR_DELIVERY")).entries.at(-1)).toEqual({
     kind: "status",
-    text: "Your order from Chaat Hub 1 is on the way.",
+    text: "Your order from Chaat Hub 1 was picked up and is on the way.",
   });
 });
 

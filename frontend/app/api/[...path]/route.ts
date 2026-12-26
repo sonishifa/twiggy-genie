@@ -10,11 +10,12 @@ const ISSUES_TOKEN = /^(auth\/(signup|login)|groups\/[\w-]+\/members)$/;
 const FOR_GROUP_MEMBERS = /^groups\/(?!mine$)[\w-]+/;
 const FORWARDED = [
   /^auth\/(signup|login|logout)$/,
-  /^(profile(\/location)?|suggestions)$/,
+  /^(profile(\/location)?|suggestions|cities|places)$/,
+  /^addresses(\/[\w-]+)?$/,
   /^tokens\/(mcp|stream)$/,
   /^cart(\/items\/\w+)?$/,
   /^groups(\/mine|\/[\w-]+(\/(members|table|menu|items\/\w+))?)?$/,
-  /^orders(\/preview|\/\w+\/cancel)?$/,
+  /^orders(\/preview|\/\w+\/(cancel|tracking))?$/,
 ];
 
 /**

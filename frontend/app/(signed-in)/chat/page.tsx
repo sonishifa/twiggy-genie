@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Chat" };
 
 export default function ChatPage() {
   return (
-    <div className="md:h-[calc(100dvh-7.5rem)]">
+    <div className="md:h-[calc(100dvh-7.25rem)]">
       <GenieChat />
     </div>
   );

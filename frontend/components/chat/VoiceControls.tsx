@@ -9,12 +9,14 @@ import {
   type SpeechLanguage,
 } from "@/lib/speech";
 import { ErrorMessage } from "../ui/ErrorMessage";
+import { Icon } from "../ui/Icon";
 
 const PROBLEMS: Record<string, string> = {
   "not-allowed": "Allow the microphone in your browser to speak to Genie.",
   "no-speech": "I didn't hear anything. Please try again.",
 };
-const CONTROL = "min-h-11 rounded-full border border-line px-4 font-semibold";
+const CONTROL =
+  "flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card px-4 font-semibold";
 
 export function VoiceControls({
   onHeard,
@@ -69,6 +71,7 @@ export function VoiceControls({
           }
           className={`${CONTROL} aria-pressed:bg-mango`}
         >
+          <Icon name="mic" className="size-5" />
           {isListening ? "Listening… tap to stop" : "Speak"}
         </button>
       )}
@@ -88,6 +91,7 @@ export function VoiceControls({
           onClick={() => setReadsAloud(!readsAloud)}
           className={`${CONTROL} aria-pressed:bg-mist`}
         >
+          <Icon name="sound" className="size-5" />
           {readsAloud ? "Mute replies" : "Read replies aloud"}
         </button>
       )}

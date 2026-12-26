@@ -53,6 +53,7 @@ test("profile changes are kept", async ({ page }) => {
   await expect(page.getByLabel("Veg", { exact: true })).toBeChecked();
   await page.getByLabel("Jain").check();
   await page.getByLabel("City").selectOption("Mumbai");
+  await page.getByLabel("Delivery address").fill("9 Hill Road");
   await page.getByLabel("Peanuts").check();
   await page.getByLabel("Eggs").check();
   await page.getByLabel("Other allergies").fill("fish");
@@ -64,6 +65,7 @@ test("profile changes are kept", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Jain")).toBeChecked();
   await expect(page.getByLabel("City")).toHaveValue("Mumbai");
+  await expect(page.getByLabel("Delivery address")).toHaveValue("9 Hill Road");
   await expect(page.getByLabel("Peanuts")).toBeChecked();
   await expect(page.getByLabel("Eggs")).toBeChecked();
   await expect(page.getByLabel("Other allergies")).toHaveValue("fish");
@@ -104,6 +106,7 @@ test("an assistant token is shown once and can be revoked", async ({
 
 test("logging out and back in", async ({ page }) => {
   const email = await signUp(page);
+  await page.goto("/profile");
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/profile");

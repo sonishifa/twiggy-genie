@@ -61,7 +61,7 @@ export type ChatAction =
 const STATUS_TEXT: Record<string, string> = {
   ACCEPTED: "was accepted",
   PREPARING: "is being prepared",
-  OUT_FOR_DELIVERY: "is on the way",
+  OUT_FOR_DELIVERY: "was picked up and is on the way",
   DELIVERED: "has been delivered. Enjoy",
   CANCELLED: "was cancelled",
 };
