@@ -32,6 +32,10 @@ def test_health_check(client):
     assert client.get("/healthz").json() == {"status": "ok"}
 
 
+def test_uptime_monitors_can_check_health_without_a_body(client):
+    assert client.head("/healthz").status_code == 200
+
+
 def test_signup_asks_only_for_a_name(client, session_token):
     profile = client.get("/api/profile", headers=bearer(session_token)).json()
     assert (profile["name"], profile["budget"], profile["allergens"]) == ("Asha", None, [])

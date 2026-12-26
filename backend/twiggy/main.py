@@ -45,6 +45,7 @@ def create_app() -> FastAPI:
     for module in (auth, places, catalogue, cart, orders, chat, suggestions, groups):
         app.include_router(module.router)
 
+    @app.head("/healthz", include_in_schema=False)
     @app.get("/healthz")
     def health() -> dict[str, str]:
         return {"status": "ok"}
