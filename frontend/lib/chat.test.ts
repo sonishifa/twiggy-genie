@@ -10,7 +10,11 @@ import {
 } from "./chat";
 
 const CART = { ...EMPTY_CART, total: 343 };
-const PREVIEW = { confirmation_id: "first", cart: CART } as Preview;
+const PREVIEW = {
+  confirmation_id: "first",
+  cart: CART,
+  checks: ["Veg"],
+} as Preview;
 const ORDER = { id: "TW1", total: 343 } as Order;
 
 function after(...events: ChatEvent[]) {
@@ -45,7 +49,12 @@ test("a tool call is one entry that fills in when it ends", () => {
 
 test("a preview can be confirmed until something changes", () => {
   const ready = after({ type: "preview", data: PREVIEW });
-  expect(ready.toConfirm).toEqual({ id: "first", total: 343, isSecond: false });
+  expect(ready.toConfirm).toEqual({
+    id: "first",
+    total: 343,
+    isSecond: false,
+    checks: ["Veg"],
+  });
 
   expect(
     chatReducer(ready, { type: "sent", text: "make it two" }).toConfirm,
@@ -70,14 +79,16 @@ test("a cart event before the preview does not cancel it", () => {
 });
 
 test("a large order asks again with a new confirmation", () => {
-  const cart = chatReducer(
-    { ...newChat(), cart: CART },
-    {
-      type: "received",
-      events: [{ type: "confirm_again", data: { confirmation_id: "second" } }],
-    },
+  const { toConfirm } = after(
+    { type: "preview", data: PREVIEW },
+    { type: "confirm_again", data: { confirmation_id: "second" } },
   );
-  expect(cart.toConfirm).toEqual({ id: "second", total: 343, isSecond: true });
+  expect(toConfirm).toEqual({
+    id: "second",
+    total: 343,
+    isSecond: true,
+    checks: ["Veg"],
+  });
 });
 
 test("a failure keeps the cart and can be retried", () => {
@@ -174,4 +185,22 @@ test("checking the cart keeps a preview unless a friend changed something", () =
     cart: { ...CART, total: 629 },
   });
   expect(changed.toConfirm).toBeUndefined();
+});
+
+test("dishes to choose from follow the reply that offers them", () => {
+  const dish = {
+    dish_id: "D0001",
+    name: "Dosa",
+    restaurant_name: "Chaat Hub 1",
+    price: 343,
+    eta_minutes: 30,
+  };
+  const { entries } = after(token("A dosa?"), {
+    type: "options",
+    data: { dishes: [dish] },
+  });
+  expect(entries.slice(1)).toEqual([
+    { kind: "genie", text: "A dosa?" },
+    { kind: "options", dishes: [dish] },
+  ]);
 });

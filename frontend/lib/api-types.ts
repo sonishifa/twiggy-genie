@@ -412,6 +412,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/orders/{order_id}/reorder": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Order Again
+     * @description Fill the cart with a past order's dishes. Nothing is ordered yet.
+     */
+    post: operations["order_again_api_orders__order_id__reorder_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chat": {
     parameters: {
       query?: never;
@@ -983,6 +1003,8 @@ export interface components {
       /** Address */
       address: string;
       cart: components["schemas"]["CartView"];
+      /** Checks */
+      checks: string[];
     };
     /** PreviewRequest */
     PreviewRequest: {
@@ -1022,6 +1044,14 @@ export interface components {
       quantity: number;
       /** Member Id */
       member_id?: string | null;
+    };
+    /** ReorderRequest */
+    ReorderRequest: {
+      /**
+       * Replace Cart
+       * @default false
+       */
+      replace_cart: boolean;
     };
     /** RestaurantMatch */
     RestaurantMatch: {
@@ -1963,6 +1993,41 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  order_again_api_orders__order_id__reorder_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartView"];
         };
       };
       /** @description Validation Error */

@@ -11,8 +11,11 @@ def add(quantity):
 
 
 PREVIEW = ToolCall("preview", "preview_order", {})
+SEARCH = ToolCall("search", "search_restaurants", {"query": "Mysore Masala Dosa", "limit": 10})
 SCRIPTS = {
     "a dosa please": [add(1), PREVIEW, "One **dosa** for you."],
+    "show me some dosas": [SEARCH, "How about a Mysore Masala Dosa from Chaat Hub 1?"],
+    "Mysore Masala Dosa from Chaat Hub 1 for ₹343": [add(1), PREVIEW, "One **dosa** for you."],
     "six dosas": [add(6), PREVIEW, "Six dosas for you."],
     "show me code": ["<img src=x onerror=alert(1)> is just text."],
     "fail": [DomainError("LLM_UNAVAILABLE", "Genie is busy right now. Your cart is safe.")],

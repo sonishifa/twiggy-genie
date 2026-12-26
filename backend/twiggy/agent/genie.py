@@ -12,12 +12,14 @@ from twiggy.agent.consent import is_clear_yes
 from twiggy.agent.conversations import TurnStart, save_messages, set_pending, start_turn
 from twiggy.agent.llm import LLM, Message, TextDelta, ToolCall, Usage
 from twiggy.agent.mcp_client import McpToolbox, ToolOutcome
+from twiggy.agent.offers import offered_dishes
 from twiggy.agent.stated_limits import stated_max_total
 from twiggy.core.errors import DomainError
 from twiggy.core.orders import SECOND_CONFIRMATION_ABOVE
 
 MAX_TOOL_CALLS = 8
 CHECKS_ALLERGENS = {"search_restaurants", "add_to_cart", "preview_order"}
+FINDS_DISHES = {"search_restaurants", "get_menu"}
 RETURNS_CART = {"add_to_cart", "update_cart_item", "view_cart"}
 CHANGES_CART = {"add_to_cart", "update_cart_item"}
 NEEDS_NEW_PREVIEW = {"CART_CHANGED", "CONFIRMATION_EXPIRED"}
@@ -46,6 +48,7 @@ class ChatEvent:
         "token",
         "tool_start",
         "tool_end",
+        "options",
         "cart",
         "preview",
         "order",
@@ -125,6 +128,8 @@ class Turn:
         self._messages = start.context
         self._max_total = stated_max_total(text)
         self._preview: dict[str, Any] | None = None
+        self._found: list[dict[str, Any]] = []
+        self._changed_cart = False
         self._outcome = NEEDS_USER_YES
         # The model is never offered the tool that places orders.
         self._tools = [tool for tool in toolbox.tools if tool["function"]["name"] != "place_order"]
@@ -204,6 +209,8 @@ class Turn:
             if not calls:
                 if text:
                     await self._remember({"role": "assistant", "content": text})
+                    if options := self._options_in(text):
+                        yield options
                 elif not self._preview:
                     async for event in self._say("Sorry, I missed that. What would you like?"):
                         yield event
@@ -267,8 +274,11 @@ class Turn:
         return limited
 
     def _events_for(self, name: str, result: dict[str, Any]) -> list[ChatEvent]:
+        if name in FINDS_DISHES:
+            self._found.append(result)
         if name in CHANGES_CART:
             self._preview = None
+            self._changed_cart = True
         if name in RETURNS_CART:
             return [ChatEvent("cart", result)]
         if name == "preview_order":
@@ -277,6 +287,13 @@ class Turn:
         if name == "place_order" and result["order"]:
             return [ChatEvent("order", result["order"])]
         return []
+
+    def _options_in(self, reply: str) -> ChatEvent | None:
+        """Dishes to choose from, unless Genie already chose one."""
+        dishes = [] if self._changed_cart or self._preview else offered_dishes(self._found, reply)
+        return (
+            ChatEvent("options", {"dishes": [d.model_dump() for d in dishes]}) if dishes else None
+        )
 
     async def _say(self, text: str) -> AsyncIterator[ChatEvent]:
         yield ChatEvent("token", {"text": text})

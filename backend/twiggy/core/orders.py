@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from twiggy.core import clock, lifecycle
 from twiggy.core.cart import cart_view, check_line, load_cart
+from twiggy.core.checks import passed_checks
 from twiggy.core.errors import DomainError
 from twiggy.core.groups import close_groups
 from twiggy.core.views import (
@@ -62,6 +63,7 @@ def preview(
         requires_second_confirmation=shown.total > SECOND_CONFIRMATION_ABOVE,
         address=user.profile.address,
         cart=shown,
+        checks=passed_checks(cart, user.profile, shown.total, max_total, avoid_allergens),
     )
 
 

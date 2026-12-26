@@ -346,3 +346,18 @@ def test_the_model_knows_the_time_and_weather(script, chat, clock, forecast):
     assert "Saturday 7:30 pm" in instructions
     assert "dinner" in instructions
     assert "20°C and raining" in instructions
+
+
+def test_dishes_offered_without_choosing_one_are_sent_as_options(script, chat):
+    search = ToolCall("search", "search_restaurants", {"query": "dosa"})
+    script([search], "How about a Mysore Masala Dosa?")
+    reply = chat().send("show me some dosas")
+    [options] = reply.all("options")
+    assert options["dishes"][0]["name"].startswith("Mysore Masala Dosa")
+    assert reply.names.index("options") > reply.names.index("token")
+
+
+def test_no_options_once_a_dish_is_in_the_cart(script, chat):
+    search = ToolCall("search", "search_restaurants", {"query": "dosa"})
+    script([search], [add(), PREVIEW], "One Mysore Masala Dosa.")
+    assert chat().send("a dosa please").all("options") == []

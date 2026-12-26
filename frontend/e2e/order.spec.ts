@@ -201,3 +201,36 @@ test("the rider can be followed on a map until the food arrives", async ({
     "Delivered. Enjoy!",
   );
 });
+
+test("choosing one of the dishes Genie offers", async ({ page }) => {
+  await say(page, "show me some dosas");
+  const choices = log(page).getByRole("list", {
+    name: "Dishes to choose from",
+  });
+  await expect(choices.getByRole("listitem")).toHaveCount(1);
+  await choices.getByRole("button", { name: DOSA }).click();
+  await expect(confirmButton(page)).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Checked for you" }),
+  ).toContainText("Veg");
+});
+
+test("ordering the same again", async ({ page }) => {
+  await say(page, "a dosa please");
+  await confirmButton(page).click();
+  await log(page).getByRole("link", { name: "Track it" }).click();
+  await page.getByRole("button", { name: "Cancel order" }).click();
+  await expect(page.getByText("This order was cancelled")).toBeVisible();
+
+  await page.goto("/orders");
+  await page.getByRole("button", { name: "Order again" }).click();
+  await expect(page).toHaveURL("/chat");
+  await expect(cart(page)).toContainText(DOSA);
+
+  await page.goto("/orders");
+  await page.getByRole("button", { name: "Order again" }).click();
+  await page.getByRole("button", { name: "Replace my cart" }).click();
+  await expect(page).toHaveURL("/chat");
+  await cart(page).getByRole("button", { name: "Review order" }).click();
+  await expect(confirmButton(page)).toBeVisible();
+});

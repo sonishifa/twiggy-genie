@@ -44,6 +44,10 @@ export function ChatRoom({
       onConfirm: confirm,
     };
 
+  const cartBar = !checkout && chat.cart?.restaurant && (
+    <CartBar cart={chat.cart} />
+  );
+
   return (
     <div className="grid grid-cols-1 gap-6 md:h-full md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
       <section
@@ -62,13 +66,11 @@ export function ChatRoom({
         {isNew ? (
           <Hero name={profile.name.split(" ")[0]} />
         ) : (
-          <Conversation chat={chat} onRetry={send}>
+          <Conversation chat={chat} onSend={send}>
             {checkout && <CheckoutCard {...checkout} />}
           </Conversation>
         )}
-        {!isNew && !checkout && chat.cart?.restaurant && (
-          <CartBar cart={chat.cart} />
-        )}
+        {!isNew && cartBar}
         <div className={`px-5 pb-3 md:px-8 ${isNew ? "-mt-7" : "pt-2"}`}>
           <Composer
             isBusy={chat.isReplying}
@@ -76,6 +78,7 @@ export function ChatRoom({
             onSend={send}
           />
         </div>
+        {isNew && cartBar}
         {isNew && (
           <div className="px-5 md:px-8">
             <Suggestions key={profile.city} onPick={send} />

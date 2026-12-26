@@ -13,8 +13,9 @@ from twiggy.api.deps import AnyUser, CurrentUser, SessionDep, StreamingUser
 from twiggy.api.streaming import event_stream
 from twiggy.core import orders
 from twiggy.core.lifecycle import order_feed
+from twiggy.core.reorder import reorder
 from twiggy.core.tracking import Delivery, follow
-from twiggy.core.views import OrderUpdate, OrderView, PlaceResult, Preview
+from twiggy.core.views import CartView, OrderUpdate, OrderView, PlaceResult, Preview
 from twiggy.db import get_engine
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
@@ -28,6 +29,10 @@ class PreviewRequest(BaseModel):
 
 class PlaceRequest(BaseModel):
     confirmation_id: str
+
+
+class ReorderRequest(BaseModel):
+    replace_cart: bool = False
 
 
 @router.post("/preview")
@@ -93,3 +98,11 @@ def follow_delivery(order_id: str, user: CurrentUser, session: SessionDep) -> De
 @router.post("/{order_id}/cancel")
 def cancel_order(order_id: str, user: CurrentUser, session: SessionDep) -> OrderView:
     return orders.cancel(session, user, order_id)
+
+
+@router.post("/{order_id}/reorder")
+def order_again(
+    order_id: str, body: ReorderRequest, user: CurrentUser, session: SessionDep
+) -> CartView:
+    """Fill the cart with a past order's dishes. Nothing is ordered yet."""
+    return reorder(session, user, order_id, body.replace_cart)

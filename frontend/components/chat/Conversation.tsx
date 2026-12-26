@@ -4,16 +4,17 @@ import type { Chat, ChatEntry } from "@/lib/chat";
 import { rupees } from "@/lib/format";
 import { secondaryButton } from "../ui/button";
 import { BoldText } from "./BoldText";
+import { DishTiles } from "./DishTiles";
 import { ToolTrace } from "./ToolTrace";
 import { UserMessage } from "./UserMessage";
 
 export function Conversation({
   chat,
-  onRetry,
+  onSend,
   children,
 }: {
   chat: Chat;
-  onRetry: (text: string) => void;
+  onSend: (text: string) => void;
   /** Shown after the last message. */
   children: ReactNode;
 }) {
@@ -30,7 +31,12 @@ export function Conversation({
         className="mt-auto flex flex-col gap-3 py-4"
       >
         {entries.map((entry, index) => (
-          <Entry key={index} entry={entry} />
+          <Entry
+            key={index}
+            entry={entry}
+            isReplying={isReplying}
+            onSend={onSend}
+          />
         ))}
         {isReplying && (
           <p className="animate-pulse text-muted">Genie is on it…</p>
@@ -38,7 +44,7 @@ export function Conversation({
         {canRetry && lastQuestion && (
           <button
             className={`${secondaryButton} self-start`}
-            onClick={() => onRetry(lastQuestion.text)}
+            onClick={() => onSend(lastQuestion.text)}
           >
             Try again
           </button>
@@ -49,7 +55,13 @@ export function Conversation({
   );
 }
 
-function Entry({ entry }: { entry: ChatEntry }) {
+type EntryProps = {
+  entry: ChatEntry;
+  isReplying: boolean;
+  onSend: (text: string) => void;
+};
+
+function Entry({ entry, isReplying, onSend }: EntryProps) {
   switch (entry.kind) {
     case "user":
       return <UserMessage text={entry.text} />;
@@ -61,6 +73,15 @@ function Entry({ entry }: { entry: ChatEntry }) {
       );
     case "tool":
       return <ToolTrace entry={entry} />;
+    case "options":
+      return (
+        <DishTiles
+          label="Dishes to choose from"
+          dishes={entry.dishes}
+          isBusy={isReplying}
+          onPick={onSend}
+        />
+      );
     case "order":
       return (
         <div className="self-start rounded-2xl rounded-bl-md bg-mango px-4 py-3">

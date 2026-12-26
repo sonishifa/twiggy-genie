@@ -10,6 +10,7 @@ import { primaryButton, secondaryButton } from "../ui/button";
 import { card } from "../ui/card";
 import { DishPhoto } from "../ui/DishPhoto";
 import { ErrorMessage } from "../ui/ErrorMessage";
+import { OrderAgain } from "./OrderAgain";
 import { OrderStatus } from "./OrderStatus";
 
 export function OrderCard({ order: initialOrder }: { order: Order }) {
@@ -22,6 +23,8 @@ export function OrderCard({ order: initialOrder }: { order: Order }) {
         await api<Order>(`orders/${order.id}/cancel`, { method: "POST" }),
       ),
     );
+
+  const isFinished = ["DELIVERED", "CANCELLED"].includes(order.status);
 
   return (
     <article className={`${card} flex flex-col gap-4`}>
@@ -53,7 +56,7 @@ export function OrderCard({ order: initialOrder }: { order: Order }) {
           <strong>{rupees(order.total)}</strong> to {order.address}
         </p>
         <div className="flex gap-3">
-          {!["DELIVERED", "CANCELLED"].includes(order.status) && (
+          {!isFinished && (
             <Link href={`/orders/${order.id}`} className={primaryButton}>
               Track on map
             </Link>
@@ -69,6 +72,7 @@ export function OrderCard({ order: initialOrder }: { order: Order }) {
           )}
         </div>
       </footer>
+      {isFinished && <OrderAgain order={order} />}
       <ErrorMessage>{error}</ErrorMessage>
     </article>
   );

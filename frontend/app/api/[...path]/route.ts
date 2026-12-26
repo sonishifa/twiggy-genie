@@ -15,7 +15,7 @@ const FORWARDED = [
   /^tokens\/(mcp|stream)$/,
   /^cart(\/items\/\w+)?$/,
   /^groups(\/mine|\/[\w-]+(\/(members|table|menu|items\/\w+))?)?$/,
-  /^orders(\/preview|\/\w+\/(cancel|tracking))?$/,
+  /^orders(\/preview|\/\w+\/(cancel|tracking|reorder))?$/,
 ];
 
 /**

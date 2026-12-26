@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
-import { DishTile } from "./DishTile";
+import { DishTiles } from "./DishTiles";
 
 type Moment = components["schemas"]["Suggestions"];
 
@@ -68,16 +68,7 @@ function MomentDishes({
           </>
         )}
       </p>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {dishes.map((dish) => (
-          <li key={dish.dish_id}>
-            <DishTile
-              dish={dish}
-              onPick={() => onPick(`${dish.name} from ${dish.restaurant_name}`)}
-            />
-          </li>
-        ))}
-      </ul>
+      <DishTiles label="Suggested dishes" dishes={dishes} onPick={onPick} />
     </section>
   );
 }

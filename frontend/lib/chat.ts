@@ -4,6 +4,7 @@ export type Cart = components["schemas"]["CartView"];
 export type CartLine = components["schemas"]["CartLine"];
 export type Order = components["schemas"]["OrderView"];
 export type Preview = components["schemas"]["Preview"];
+export type DishChoice = components["schemas"]["SuggestedDish"];
 export type PlaceResult = components["schemas"]["PlaceResult"];
 
 export type OrderUpdate = { id: number; status: string; order: Order };
@@ -21,6 +22,7 @@ export type ChatEvent =
   | { type: "token"; data: { text: string } }
   | { type: "tool_start"; data: ToolStart }
   | { type: "tool_end"; data: ToolEnd }
+  | { type: "options"; data: { dishes: DishChoice[] } }
   | { type: "cart"; data: Cart }
   | { type: "preview"; data: Preview }
   | { type: "confirm_again"; data: { confirmation_id: string } }
@@ -36,9 +38,16 @@ export type ChatEntry =
   | { kind: "error"; text: string }
   | { kind: "status"; text: string }
   | { kind: "order"; order: Order }
+  | { kind: "options"; dishes: DishChoice[] }
   | ToolEntry;
 
-export type Confirmation = { id: string; total: number; isSecond: boolean };
+export type Confirmation = {
+  id: string;
+  total: number;
+  isSecond: boolean;
+  /** Limits the order was found to respect. */
+  checks: string[];
+};
 
 export type Chat = {
   conversationId?: string;
@@ -127,21 +136,28 @@ function applyEvent(chat: Chat, event: ChatEvent): Chat {
       return addEntry(chat, { kind: "tool", call: event.data });
     case "tool_end":
       return finishTool(chat, event.data);
+    case "options":
+      return addEntry(chat, { kind: "options", dishes: event.data.dishes });
     case "cart":
       return { ...chat, cart: event.data, toConfirm: undefined };
     case "preview": {
-      const { cart, confirmation_id: id } = event.data;
+      const { cart, confirmation_id: id, checks } = event.data;
       return {
         ...chat,
         cart,
-        toConfirm: { id, total: cart.total, isSecond: false },
+        toConfirm: { id, total: cart.total, isSecond: false, checks },
       };
     }
     case "confirm_again": {
       const id = event.data.confirmation_id;
       return {
         ...chat,
-        toConfirm: { id, total: chat.cart?.total ?? 0, isSecond: true },
+        toConfirm: {
+          id,
+          total: chat.cart?.total ?? 0,
+          isSecond: true,
+          checks: chat.toConfirm?.checks ?? [],
+        },
       };
     }
     case "order":

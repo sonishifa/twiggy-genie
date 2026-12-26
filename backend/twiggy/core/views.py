@@ -130,6 +130,8 @@ class Preview(BaseModel):
     requires_second_confirmation: bool
     address: str
     cart: CartView
+    # Limits this order was found to respect, such as "No peanut".
+    checks: list[str]
 
 
 class PlaceResult(BaseModel):

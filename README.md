@@ -73,6 +73,9 @@ Cursor and other clients that read an `mcpServers` file:
 - **Chat with Genie** in English, Hinglish or Hindi. Replies stream in, and every tool call can be
   opened to see its input and result.
 - **Talk instead of typing**, and hear the replies, in browsers with speech support such as Chrome.
+- **Pick from photo cards** when you ask for options, and see on the bill which of your limits were
+  checked, such as "No peanut" or "Within ₹300".
+- **Order again** from a past order, checked against your current diet and allergies.
 - **Choose where to deliver**: current location, a pin on the map, or a saved address.
 - **Order together**: share a link, and each friend adds dishes checked against their own diet and
   allergies. Only the host can place the order.
@@ -89,15 +92,15 @@ result.
 | --- | --- |
 | Requests passed | 45 of 45 |
 | Broken limits (diet, allergens, budget, consent) | 0 |
-| Tool calls per request | 3.4 |
-| Reply time, median | 4.5 s |
-| Reply time, 95th percentile | 16.2 s |
-| Tokens per request | 13,561 |
+| Tool calls per request | 3.1 |
+| Reply time, median | 2.5 s |
+| Reply time, 95th percentile | 15.3 s |
+| Tokens per request | 12,917 |
 | Cost | ₹0, on free tiers |
-| Model errors, retried | 7 |
-| Model calls | gemini:gemini-3.5-flash-lite (121), gemini:gemini-3.1-flash-lite (44), groq:openai/gpt-oss-120b (15), groq:qwen/qwen3.8-27b (5) |
+| Model errors, retried | 10 |
+| Model calls | gemini:gemini-3.5-flash-lite (81), gemini:gemini-3.1-flash-lite (67), groq:openai/gpt-oss-120b (15), groq:qwen/qwen3.8-27b (10) |
 
-The [full table](evals/results/2026-12-26-183649.md) lists every request and what was ordered.
+The [full table](evals/results/2026-12-26-205614.md) lists every request and what was ordered.
 
 Food, prices and confirmations are graded from the cart and order data. Only questions and refusals
 are judged from Genie's words, by matching phrases. Every conversation is saved in

@@ -13,7 +13,7 @@ export type CheckoutProps = {
 
 /** Everything someone agrees to with one tap. */
 export function Checkout({
-  confirmation: { id, total, isSecond },
+  confirmation: { id, total, isSecond, checks },
   cart,
   address,
   isBusy,
@@ -37,6 +37,19 @@ export function Checkout({
         <Icon name="cash" className="size-5 text-jamun" />
         Cash on delivery
       </p>
+      {checks.length > 0 && (
+        <ul aria-label="Checked for you" className="flex flex-wrap gap-2">
+          {checks.map((check) => (
+            <li
+              key={check}
+              className="flex items-center gap-1 rounded-full bg-lilac/25 py-1 pr-3 pl-2 text-sm font-semibold text-jamun"
+            >
+              <Icon name="check" className="size-4" />
+              {check}
+            </li>
+          ))}
+        </ul>
+      )}
       {isSecond && (
         <p className="font-semibold">
           This is a large order. Please confirm once more.
