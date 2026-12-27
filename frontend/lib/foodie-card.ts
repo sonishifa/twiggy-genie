@@ -21,7 +21,8 @@ export async function drawFoodieCard(card: FoodieCardText): Promise<Blob> {
   const style = getComputedStyle(document.documentElement);
   const color = (name: string) => style.getPropertyValue(`--color-${name}`);
   const heading = style.getPropertyValue("--font-heading");
-  await document.fonts.load(`800 64px ${heading}`);
+  // Only the font itself: its fallback is Arial, which Android and Linux lack.
+  await document.fonts.load(`800 64px ${heading.split(",")[0]}`);
 
   const sky = context.createLinearGradient(0, 0, 0, HEIGHT);
   sky.addColorStop(0, color("jamun"));
