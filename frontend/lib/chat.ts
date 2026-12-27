@@ -39,7 +39,7 @@ export type ChatEntry =
   | { kind: "user"; text: string }
   | { kind: "genie"; text: string }
   | { kind: "error"; text: string }
-  | { kind: "status"; text: string }
+  | { kind: "status"; status?: string; text: string }
   | { kind: "order"; order: Order }
   | { kind: "options"; dishes: DishChoice[] }
   | ToolEntry;
@@ -58,6 +58,8 @@ export type Chat = {
   /** Missing until it has loaded. */
   cart?: Cart;
   toConfirm?: Confirmation;
+  /** The id of an order placed just now. */
+  celebrating?: string;
   isReplying: boolean;
 };
 
@@ -116,6 +118,7 @@ export function chatReducer(chat: Chat, action: ChatAction): Chat {
         ...(chat.entries.length === 0 && action.saved),
         cart: action.cart,
         toConfirm: undefined,
+        celebrating: undefined,
       };
     case "restarted":
       return { ...newChat(), cart: chat.cart };
@@ -189,13 +192,14 @@ function addOrder(chat: Chat, order: Order): Chat {
     ...(isShown ? chat : addEntry(chat, { kind: "order", order })),
     cart: EMPTY_CART,
     toConfirm: undefined,
+    celebrating: order.id,
   };
 }
 
 function addUpdate(chat: Chat, { status, order }: OrderUpdate): Chat {
   if (status === "PLACED") return addOrder(chat, order);
   const text = `Your order from ${order.restaurant_name} ${STATUS_TEXT[status]}.`;
-  return addEntry(chat, { kind: "status", text });
+  return addEntry(chat, { kind: "status", status, text });
 }
 
 function addText(chat: Chat, text: string): Chat {

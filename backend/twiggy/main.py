@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from twiggy.agent.genie import Genie
 from twiggy.agent.llm import build_router
-from twiggy.api import auth, cart, catalogue, chat, groups, orders, places, suggestions
+from twiggy.api import auth, cart, catalogue, chat, foodie, groups, orders, places, suggestions
 from twiggy.api.deps import MAX_REQUESTS_USING_DATABASE
 from twiggy.api.errors import domain_error_response
 from twiggy.api.rate_limit import RateLimits
@@ -42,7 +42,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
     )
     app.add_exception_handler(DomainError, domain_error_response)
-    for module in (auth, places, catalogue, cart, orders, chat, suggestions, groups):
+    for module in (auth, places, catalogue, cart, orders, chat, suggestions, foodie, groups):
         app.include_router(module.router)
 
     @app.head("/healthz", include_in_schema=False)

@@ -469,6 +469,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/foodie": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Foodie */
+    get: operations["read_foodie_api_foodie_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/groups": {
     parameters: {
       query?: never;
@@ -664,6 +681,13 @@ export interface components {
       /** Conversation Id */
       conversation_id?: string | null;
     };
+    /** CollectedDish */
+    CollectedDish: {
+      /** Name */
+      name: string;
+      /** Times Ordered */
+      times_ordered: number;
+    };
     /** Credentials */
     Credentials: {
       /**
@@ -761,6 +785,13 @@ export interface components {
     };
     /** @enum {string} */
     Feels: "rainy" | "hot" | "cold" | "cool" | "pleasant";
+    /** Foodie */
+    Foodie: {
+      /** Title */
+      title: string | null;
+      /** Dishes */
+      dishes: components["schemas"]["CollectedDish"][];
+    };
     /** GroupInvite */
     GroupInvite: {
       /** Code */
@@ -2115,6 +2146,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Suggestions"];
+        };
+      };
+    };
+  };
+  read_foodie_api_foodie_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Foodie"];
         };
       };
     };

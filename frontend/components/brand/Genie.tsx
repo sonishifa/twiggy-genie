@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 import type { Outfit } from "@/lib/moment";
 
-type GenieProps = { className?: string; outfit?: Outfit };
+type Mood = "happy" | "thinking" | "joyful" | "sad";
+type GenieProps = {
+  className?: string;
+  mood?: Mood;
+  outfit?: Outfit | "receipt" | "chefHat" | "bag";
+};
 
-export function Genie({ className, outfit }: GenieProps) {
+export function Genie({ className, mood = "happy", outfit }: GenieProps) {
   return (
     <svg viewBox="0 0 120 130" aria-hidden className={className}>
       <path
@@ -18,23 +23,104 @@ export function Genie({ className, outfit }: GenieProps) {
         className="fill-mango"
         d="M34 32c-9-2-12-13-4-18 1-11 14-14 21-8 6-8 19-7 23 1 10-3 18 5 14 14 2 6-3 10-8 11-14-5-32-5-46 0z"
       />
-      <g className="origin-[60px_43px] animate-blink fill-ink">
-        <circle cx="51" cy="43" r="3.4" />
-        <circle cx="69" cy="43" r="3.4" />
-      </g>
-      <path
-        className="stroke-ink"
-        d="M51 52c5 6 13 6 18 0"
-        strokeWidth="3.4"
-        fill="none"
-        strokeLinecap="round"
-      />
+      {MOODS[mood]}
       {outfit && OUTFITS[outfit]}
     </svg>
   );
 }
 
-const OUTFITS: Record<Outfit, ReactNode> = {
+const MOODS: Record<Mood, ReactNode> = {
+  happy: (
+    <>
+      <Eyes className="origin-[60px_43px] animate-blink" />
+      <Mouth shape="M51 52c5 6 13 6 18 0" />
+    </>
+  ),
+  thinking: (
+    <>
+      <Eyes className="animate-look" />
+      <Mouth shape="M55 54h10" />
+    </>
+  ),
+  joyful: (
+    <>
+      <Mouth shape="M46 44c2-5 8-5 10 0M64 44c2-5 8-5 10 0" />
+      <path className="fill-ink" d="M50 50h20c0 14-20 14-20 0z" />
+    </>
+  ),
+  sad: (
+    <>
+      <Eyes />
+      <Mouth shape="M45 37l8-4M75 37l-8-4M53 57c4-5 10-5 14 0" />
+      <path className="fill-tear" d="M76 47c5 7 3 10 0 10s-5-3 0-10z" />
+    </>
+  ),
+};
+
+function Eyes({ className }: { className?: string }) {
+  return (
+    <g className={`fill-ink ${className ?? ""}`}>
+      <circle cx="51" cy="43" r="3.4" />
+      <circle cx="69" cy="43" r="3.4" />
+    </g>
+  );
+}
+
+function Mouth({ shape }: { shape: string }) {
+  return (
+    <path
+      className="stroke-ink"
+      d={shape}
+      strokeWidth="3.4"
+      fill="none"
+      strokeLinecap="round"
+    />
+  );
+}
+
+const OUTFITS: Record<NonNullable<GenieProps["outfit"]>, ReactNode> = {
+  receipt: (
+    <g transform="rotate(10 104 44)">
+      <path
+        className="fill-white stroke-ink"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        d="M92 20h26v38l-4-4-5 4-4-4-5 4-4-4-4 4z"
+      />
+      <path className="stroke-lilac" strokeWidth="3" d="M97 29h16M97 37h16" />
+    </g>
+  ),
+  chefHat: (
+    <path
+      className="fill-white stroke-ink"
+      strokeWidth="3"
+      strokeLinejoin="round"
+      d="M38 30V14C22 10 30-10 44-5 50-18 72-18 77-5 92-10 99 10 83 14v16c-14-6-31-6-45 0z"
+    />
+  ),
+  bag: (
+    <>
+      <path
+        className="stroke-ink"
+        strokeWidth="3"
+        fill="none"
+        d="M97 56c0-14 16-14 16 0"
+      />
+      <path
+        className="fill-mango stroke-ink"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        d="M88 56h34l3 34H85z"
+      />
+      <path
+        className="stroke-ink"
+        strokeWidth="3"
+        fill="none"
+        strokeLinecap="round"
+        d="M99 74c3 4 9 4 12 0"
+      />
+    </>
+  ),
   umbrella: (
     <>
       <path

@@ -13,7 +13,6 @@ from twiggy.agent.conversations import TurnStart, save_messages, set_pending, st
 from twiggy.agent.llm import LLM, Message, TextDelta, ToolCall, Usage
 from twiggy.agent.mcp_client import McpToolbox, ToolOutcome
 from twiggy.agent.offers import offered_dishes
-from twiggy.agent.stated_limits import stated_max_total
 from twiggy.core.errors import DomainError
 from twiggy.core.orders import SECOND_CONFIRMATION_ABOVE
 
@@ -126,7 +125,6 @@ class Turn:
         self._start = start
         self._stats = stats
         self._messages = start.context
-        self._max_total = stated_max_total(text)
         self._preview: dict[str, Any] | None = None
         self._found: list[dict[str, Any]] = []
         self._changed_cart = False
@@ -267,9 +265,9 @@ class Turn:
         if name in CHECKS_ALLERGENS and self._start.avoid_allergens:
             given = arguments.get("avoid_allergens") or []
             limited["avoid_allergens"] = list({*given, *self._start.avoid_allergens})
-        if name == "preview_order" and self._max_total is not None:
+        if name == "preview_order" and self._start.max_total is not None:
             limited["max_total"] = min(
-                arguments.get("max_total") or self._max_total, self._max_total
+                arguments.get("max_total") or self._start.max_total, self._start.max_total
             )
         return limited
 

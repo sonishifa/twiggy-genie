@@ -1,6 +1,7 @@
 from twiggy.core import clock
 from twiggy.core.accounts import ProfileData
 from twiggy.core.meals import INDIA, meal_period
+from twiggy.core.views import CartView
 from twiggy.core.weather import current_weather
 
 INSTRUCTIONS = """\
@@ -13,6 +14,7 @@ The user's profile, which the tools always enforce:
 - Usual budget per order: {budget}
 
 Right now for them: {moment}
+Their cart: {cart}
 
 How to work:
 - Use the tools for every fact about food, prices, times, carts and orders. Never invent any. \
@@ -49,7 +51,8 @@ plainly and offer the closest safe alternative. Never pretend a different dish o
 the one they asked for.
 - You cannot change where food is delivered. If the user wants another city or address, point them \
 to "Deliver to" above the chat.
-- Ask before replacing a cart that holds food from another restaurant.
+- Ask before replacing a cart that holds food from another restaurant. An empty cart needs no \
+question, even if an earlier order was from somewhere else.
 
 Placing orders:
 - You cannot place orders. Twiggy places the order when the user says yes to a preview.
@@ -66,14 +69,23 @@ Reply in the language of the user's latest message: English to English, and Hing
 that message has Hindi words. Be warm and brief, use ₹ for prices, and do not show ids."""
 
 
-def build_instructions(profile: ProfileData) -> str:
+def build_instructions(profile: ProfileData, cart: CartView) -> str:
     return INSTRUCTIONS.format(
         diet=profile.diet,
         allergens=", ".join(profile.allergens) or "none",
         city=profile.city,
         budget=f"₹{profile.budget}" if profile.budget else "not set",
         moment=_describe_moment(profile.city),
+        cart=_describe_cart(cart),
     )
+
+
+def _describe_cart(cart: CartView) -> str:
+    """The chat alone does not show it, as people also order and change it with buttons."""
+    if not cart.restaurant:
+        return "empty"
+    items = ", ".join(f"{item.quantity} {item.name}" for item in cart.items)
+    return f"{items} from {cart.restaurant.name}"
 
 
 def _describe_moment(city: str) -> str:

@@ -186,6 +186,15 @@ def test_a_spending_limit_in_chat_is_enforced(script, chat):
     assert reply.all("preview") == []
 
 
+def test_a_spending_limit_still_holds_in_the_next_message(script, chat):
+    llm = script("Nothing fits. Something else?", [add(), PREVIEW], "That is over your limit.")
+    user = chat()
+    user.send("a dessert under 150")
+    reply = user.send("pick the best match for me")
+    assert "OVER_MAX_TOTAL" in tool_results(llm)[-1]
+    assert reply.all("preview") == []
+
+
 def test_a_turn_stops_after_eight_tool_calls(script, chat):
     view = ToolCall("view", "view_cart", {})
     script(*[[view]] * 9)
@@ -373,3 +382,20 @@ def test_picks_from_past_orders_are_offered_as_options(script, chat):
     [result] = tool_results(llm)[-1:]
     picks = json.loads(result)["picked_for_you"]
     assert picks and picks[0]["because_of"] == "Mysore Masala Dosa"
+
+
+def test_the_model_knows_the_cart_even_after_an_order_made_with_the_button(
+    script, chat, live_server
+):
+    llm = script([add(), PREVIEW], "Ready.", "Hello.", "Hi.")
+    user = chat()
+    [preview] = user.send("a dosa please").all("preview")
+    user.send("wait")
+    assert "Their cart: 1 Mysore Masala Dosa" in llm.requests[-1][0]["content"]
+    httpx2.post(
+        f"{live_server}/api/orders",
+        json={"confirmation_id": preview["confirmation_id"]},
+        headers={"Authorization": f"Bearer {user.token}"},
+    ).raise_for_status()
+    user.send("one gulab jamun")
+    assert "Their cart: empty" in llm.requests[-1][0]["content"]

@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session, joinedload
 from twiggy.agent.history import recent_context
 from twiggy.agent.llm import Message as LLMMessage
 from twiggy.agent.prompt import build_instructions
-from twiggy.agent.stated_limits import stated_allergens
+from twiggy.agent.stated_limits import lasting_max_total, stated_allergens
 from twiggy.config import get_settings
 from twiggy.core.accounts import ProfileData, issue_token, require_complete
+from twiggy.core.cart import view
 from twiggy.core.errors import DomainError
 from twiggy.db import get_engine
 from twiggy.models import Conversation, Message, TokenKind, User
@@ -23,6 +24,7 @@ class TurnStart:
     context: list[LLMMessage]
     pending_confirmation_id: str | None
     avoid_allergens: list[str]
+    max_total: int | None
     agent_token: str
     over_message_limit: bool
 
@@ -57,15 +59,17 @@ def start_turn(conversation_id: UUID, text: str) -> TurnStart:
         messages = [message.content for message in conversation.messages]
         said_by_user = [message["content"] for message in messages if message["role"] == "user"]
         profile = ProfileData.model_validate(user.profile)
+        cart = view(session, user)
         start = TurnStart(
             context=recent_context(messages),
             pending_confirmation_id=pending,
             avoid_allergens=stated_allergens(said_by_user),
+            max_total=lasting_max_total(messages),
             agent_token=issue_token(session, user.id, TokenKind.AGENT),
             over_message_limit=_is_over_limit(session, user),
         )
     # Outside the transaction, because looking up the weather can take a moment.
-    start.context.insert(0, {"role": "system", "content": build_instructions(profile)})
+    start.context.insert(0, {"role": "system", "content": build_instructions(profile, cart)})
     return start
 
 

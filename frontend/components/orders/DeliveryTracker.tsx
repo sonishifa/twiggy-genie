@@ -8,7 +8,9 @@ import { secondaryButton } from "../ui/button";
 import { card } from "../ui/card";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { Icon } from "../ui/Icon";
+import { Confetti } from "../scene/Confetti";
 import { DeliverySteps } from "./DeliverySteps";
+import { StepArt } from "./StepArt";
 
 const DeliveryMap = dynamic(() => import("./DeliveryMap"), { ssr: false });
 
@@ -37,15 +39,19 @@ export function DeliveryTracker({ orderId }: { orderId: string }) {
       <div
         className={`${card} relative flex flex-col gap-5 ${isCancelled ? "" : "-mt-14 md:mt-0"}`}
       >
-        <div>
-          <h1 className="text-3xl">
-            {isCancelled
-              ? "This order was cancelled"
-              : step === "DELIVERED"
-                ? "Delivered. Enjoy!"
-                : `${minutes} ${minutes === 1 ? "minute" : "minutes"} away`}
-          </h1>
-          <p className="text-muted">From {order.restaurant_name}</p>
+        {!isCancelled && step === "DELIVERED" && <Confetti />}
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl">
+              {isCancelled
+                ? "This order was cancelled"
+                : step === "DELIVERED"
+                  ? "Delivered. Enjoy!"
+                  : `${minutes} ${minutes === 1 ? "minute" : "minutes"} away`}
+            </h1>
+            <p className="text-muted">From {order.restaurant_name}</p>
+          </div>
+          <StepArt step={isCancelled ? "CANCELLED" : step} className="h-20" />
         </div>
         {!isCancelled && <DeliverySteps current={step} />}
         <ul className="border-t border-line pt-4">

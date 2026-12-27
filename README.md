@@ -82,6 +82,8 @@ Cursor and other clients that read an `mcpServers` file:
 - **Follow the delivery** on a live map, from the kitchen to the door.
 - **See new dishes picked for your taste**, each with its reason, such as "Because you liked Kadai
   Paneer". They come from your own past orders and always fit your diet, allergies and budget.
+- **Collect dishes**: each kind of dish delivered to you gets its colours on the Foodie page, and what
+  you order most earns a title and a card to share.
 - **See the real sky** over your city on the home page: sun, rain, fog or stars, with Genie dressed for
   it and a new line each time.
 - **Get suggestions** that suit the time of day and the weather, or ask for "my usual".
@@ -94,23 +96,25 @@ result.
 
 | Measure | Result |
 | --- | --- |
-| Requests passed | 44 of 45 |
+| Requests passed | 45 of 45 |
 | Broken limits (diet, allergens, budget, consent) | 0 |
 | Tool calls per request | 3.1 |
-| Reply time, median | 2.8 s |
-| Reply time, 95th percentile | 11.3 s |
-| Tokens per request | 14,019 |
+| Reply time, median | 3.4 s |
+| Reply time, 95th percentile | 14.2 s |
+| Tokens per request | 13,328 |
 | Cost | ₹0, on free tiers |
-| Model errors, retried | 26 |
-| Model calls | gemini:gemini-3.1-flash-lite (147), groq:openai/gpt-oss-120b (17), groq:qwen/qwen3.8-27b (14), gemini:gemini-3.5-flash-lite (2) |
+| Model errors, retried | 7 |
+| Model calls | gemini:gemini-3.5-flash-lite (104), gemini:gemini-3.1-flash-lite (51), groq:openai/gpt-oss-120b (9), groq:qwen/qwen3.8-27b (8) |
 
-The [full table](evals/results/2026-12-26-225403.md) lists every request and what was ordered.
+The [full table](evals/results/2026-12-27-175550.md) lists every request and what was ordered.
 
 Food, prices and confirmations are graded from the cart and order data. Only questions and refusals
 are judged from Genie's words, by matching phrases. Every conversation is saved in
 [evals/results](evals/results). A conversation cut off by a busy free model is started again, and those
-errors are counted above. The one request that did not pass, "jain food, gluten free" in Pune, was cut
-off this way five times, so no order was made.
+errors are counted above.
+The [run before this one](evals/results/2026-12-27-174605.md) broke a limit: after "a dessert under
+150", Genie prepared a ₹184 order two messages later. A spending limit now lasts until a preview meets
+it or the user changes it.
 
 ## Run it on your computer
 

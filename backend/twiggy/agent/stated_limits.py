@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 from twiggy.core.safety import allergens_named_by
 from twiggy.core.text import romanise, words
@@ -14,6 +15,10 @@ _LIMIT_FIRST = re.compile(
     + _NOT_MONEY
 )
 _AMOUNT_FIRST = re.compile(_AMOUNT + r"\s*(?:rs|rupees|rupaye)?\s*(?:ke andar|se kam)\b")
+_LIMIT_LIFTED = re.compile(
+    r"\b(?:any price|no limit|koi limit nahi|(?:ignore|forget) (?:the |my )?(?:limit|budget)"
+    r"|(?:higher|more)(?: price)? is (?:fine|ok|okay)|(?:zyada|upar|mehnga) (?:bhi )?chalega)\b"
+)
 
 _ALLERGY_PHRASES = [["allergic", "to"], ["allergy", "to"], ["avoid"], ["without"], ["no"], ["bina"]]
 _WORDS_AFTER_ALLERGEN = {"free", "allergy", "nahi", "nahin"}
@@ -26,6 +31,19 @@ def stated_max_total(text: str) -> int | None:
     text = romanise(text).lower()
     match = _LIMIT_FIRST.search(text) or _AMOUNT_FIRST.search(text)
     return int(match.group(1).replace(",", "")) if match else None
+
+
+def lasting_max_total(messages: Sequence[dict[str, Any]]) -> int | None:
+    """The limit still waiting to be met. A preview meets it, and so ends it."""
+    for message in reversed(messages):
+        content = message["content"] or ""
+        if message["role"] == "tool" and '"confirmation_id"' in content:
+            return None
+        if message["role"] == "user":
+            limit = stated_max_total(content)
+            if limit is not None or _LIMIT_LIFTED.search(romanise(content).lower()):
+                return limit
+    return None
 
 
 def stated_allergens(texts: Iterable[str]) -> list[str]:

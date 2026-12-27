@@ -121,6 +121,7 @@ test("delivery updates appear in the chat, and a new order only once", () => {
   }
   expect(after(update("OUT_FOR_DELIVERY")).entries.at(-1)).toEqual({
     kind: "status",
+    status: expect.any(String),
     text: "Your order from Chaat Hub 1 was picked up and is on the way.",
   });
 });
@@ -215,4 +216,18 @@ test("a new chat forgets the conversation and keeps the cart", () => {
     ...newChat(),
     cart: CART,
   });
+});
+
+test("an order is celebrated once, and not again on coming back", () => {
+  const ordered = after({ type: "order", data: ORDER });
+  expect(ordered.celebrating).toBe(ORDER.id);
+  const { conversationId, entries } = ordered;
+  const saved = { conversationId, entries };
+  const reopen = { type: "opened", cart: EMPTY_CART, saved } as const;
+  const done = chatReducer(ordered, {
+    type: "received",
+    events: [{ type: "done", data: {} }],
+  });
+  expect(chatReducer(done, reopen).celebrating).toBeUndefined();
+  expect(chatReducer(newChat(), reopen).celebrating).toBeUndefined();
 });

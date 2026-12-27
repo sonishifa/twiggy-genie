@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Chat, ChatEntry } from "@/lib/chat";
 import { rupees } from "@/lib/format";
+import { Genie } from "../brand/Genie";
+import { StepArt } from "../orders/StepArt";
 import { secondaryButton } from "../ui/button";
 import { BoldText } from "./BoldText";
 import { DishTiles } from "./DishTiles";
@@ -39,7 +41,10 @@ export function Conversation({
           />
         ))}
         {isReplying && (
-          <p className="animate-pulse text-muted">Genie is on it…</p>
+          <p className="flex items-end gap-2 text-muted">
+            <Genie mood="thinking" className="h-14 animate-float" />
+            <span className="animate-pulse pb-3">Genie is on it…</span>
+          </p>
         )}
         {canRetry && lastQuestion && (
           <button
@@ -84,29 +89,57 @@ function Entry({ entry, isReplying, onSend }: EntryProps) {
       );
     case "order":
       return (
-        <div className="self-start rounded-2xl rounded-bl-md bg-mango px-4 py-3">
-          <p className="font-semibold">
-            Order placed · {rupees(entry.order.total)}
-          </p>
-          <p>
-            {entry.order.restaurant_name}, in about {entry.order.eta_minutes}{" "}
-            minutes.{" "}
-            <Link
-              href={`/orders/${entry.order.id}`}
-              className="font-semibold underline"
-            >
-              Track it
-            </Link>
-          </p>
+        <div className="flex items-center gap-4 self-start rounded-2xl rounded-bl-md bg-mango px-4 py-3">
+          <span className="shrink-0 rounded-2xl bg-jamun p-2">
+            <Genie mood="joyful" className="h-14 animate-dance" />
+          </span>
+          <div>
+            <p className="font-semibold">
+              Order placed · {rupees(entry.order.total)}
+            </p>
+            <p>
+              {entry.order.restaurant_name}, in about {entry.order.eta_minutes}{" "}
+              minutes.{" "}
+              <Link
+                href={`/orders/${entry.order.id}`}
+                className="font-semibold underline"
+              >
+                Track it
+              </Link>
+            </p>
+          </div>
         </div>
       );
     case "status":
       return (
-        <p className="self-start border-l-4 border-mango pl-3 font-semibold">
-          {entry.text}
-        </p>
+        <div className="flex items-center gap-3 self-start">
+          <StepArt step={stepOf(entry.status)} className="h-12" />
+          <div>
+            <p className="font-semibold">{entry.text}</p>
+            {entry.status === "DELIVERED" && (
+              <Link
+                href="/foodie"
+                className="font-semibold text-jamun underline"
+              >
+                See your collection
+              </Link>
+            )}
+          </div>
+        </div>
       );
     case "error":
-      return <p className="font-medium text-chilli">{entry.text}</p>;
+      return (
+        <div className="flex items-center gap-3">
+          <Genie mood="sad" className="h-14 shrink-0" />
+          <p className="font-medium text-chilli">{entry.text}</p>
+        </div>
+      );
   }
+}
+
+/** Chats saved before statuses had cartoons have only the text. */
+function stepOf(status = "ACCEPTED") {
+  return status === "OUT_FOR_DELIVERY"
+    ? "ON_THE_WAY"
+    : (status as "ACCEPTED" | "PREPARING" | "DELIVERED" | "CANCELLED");
 }

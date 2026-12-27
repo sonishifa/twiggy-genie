@@ -17,6 +17,9 @@ export default function SignedInLayout({ children }: LayoutProps<"/">) {
             <NavLink href="/orders" icon="bag">
               Orders
             </NavLink>
+            <NavLink href="/foodie" icon="star">
+              Foodie
+            </NavLink>
             <NavLink href="/profile" icon="person">
               Profile
             </NavLink>

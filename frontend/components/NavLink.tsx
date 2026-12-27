@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { Icon, type IconName } from "./ui/Icon";
 
 type NavLinkProps = {
-  href: "/chat" | "/orders" | "/profile";
+  href: "/chat" | "/orders" | "/foodie" | "/profile";
   icon: IconName;
   children: string;
 };

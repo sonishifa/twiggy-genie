@@ -3,6 +3,7 @@ import type { SavedProfile } from "@/lib/profile";
 import { useChat } from "@/lib/use-chat";
 import { useMoment } from "@/lib/use-moment";
 import { DeliverTo } from "../location/DeliverTo";
+import { Confetti } from "../scene/Confetti";
 import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
 import { Checkout } from "./Checkout";
@@ -53,6 +54,7 @@ export function ChatRoom({
 
   return (
     <div className="grid grid-cols-1 gap-6 md:h-full md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
+      {chat.celebrating && <Confetti key={chat.celebrating} />}
       <section
         aria-label="Chat with Genie"
         className={`-mx-5 -mt-6 flex min-h-0 flex-col md:mx-0 md:mt-0 md:h-full md:overflow-y-auto md:rounded-3xl md:bg-card md:shadow-lg md:shadow-jamun/10 ${isNew ? "" : "h-[calc(100dvh-7.75rem)]"}`}

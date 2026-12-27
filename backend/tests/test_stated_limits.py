@@ -1,6 +1,6 @@
 import pytest
 
-from twiggy.agent.stated_limits import stated_allergens, stated_max_total
+from twiggy.agent.stated_limits import lasting_max_total, stated_allergens, stated_max_total
 
 
 @pytest.mark.parametrize(
@@ -22,6 +22,32 @@ from twiggy.agent.stated_limits import stated_allergens, stated_max_total
 )
 def test_spending_limits_in_messages(text, limit):
     assert stated_max_total(text) == limit
+
+
+def said(text):
+    return {"role": "user", "content": text}
+
+
+PREVIEWED = {"role": "tool", "content": '{"confirmation_id": "abc", "cart": {}}'}
+REFUSED = {"role": "tool", "content": '{"ok": false, "error": {"code": "OVER_MAX_TOTAL"}}'}
+
+
+@pytest.mark.parametrize(
+    ("messages", "limit"),
+    [
+        ([said("a dessert under 150"), said("you pick")], 150),
+        ([said("a dessert under 150"), REFUSED, said("something else then")], 150),
+        ([said("a dessert under 150"), said("ok, under 200")], 200),
+        ([said("a dessert under 150"), PREVIEWED, said("add a biryani too")], None),
+        ([said("a dessert under 150"), PREVIEWED, said("under 300 now")], 300),
+        ([said("a dessert under 150"), said("a higher price is fine")], None),
+        ([said("150 ke andar meetha"), said("thoda zyada chalega")], None),
+        ([said("150 ke andar meetha"), said("no limit"), said("you pick")], None),
+        ([said("a dosa")], None),
+    ],
+)
+def test_a_spending_limit_lasts_until_a_preview_meets_it(messages, limit):
+    assert lasting_max_total(messages) == limit
 
 
 @pytest.mark.parametrize(
