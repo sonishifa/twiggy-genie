@@ -1,9 +1,5 @@
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import type { components } from "@/lib/api-types";
+import type { Moment } from "@/lib/moment";
 import { DishTiles } from "./DishTiles";
-
-type Moment = components["schemas"]["Suggestions"];
 
 const PERIODS: Record<Moment["period"], string> = {
   breakfast: "breakfast",
@@ -19,14 +15,13 @@ const EXAMPLES = [
   "Kuch meetha mangwa do, 200 ke andar",
 ];
 
-export function Suggestions({ onPick }: { onPick: (text: string) => void }) {
-  const [moment, setMoment] = useState<Moment>();
+type SuggestionsProps = {
+  /** Missing until it has loaded. */
+  moment?: Moment;
+  onPick: (text: string) => void;
+};
 
-  useEffect(() => {
-    // Optional, so the page works the same without it.
-    api<Moment>("suggestions").then(setMoment, () => undefined);
-  }, []);
-
+export function Suggestions({ moment, onPick }: SuggestionsProps) {
   return (
     <div className="flex flex-col gap-5 pt-2 pb-5">
       {moment && moment.picked.length > 0 && (
@@ -71,8 +66,9 @@ function MomentDishes({
         For {PERIODS[period]}
         {weather && (
           <>
-            {weather.feels !== "pleasant" && ` on a ${weather.feels} day`} ·{" "}
-            {Math.round(weather.temperature)}°C,{" "}
+            {weather.feels !== "pleasant" &&
+              ` on a ${weather.feels} ${weather.is_day ? "day" : "night"}`}{" "}
+            · {Math.round(weather.temperature)}°C,{" "}
             <a href="https://open-meteo.com" className="underline">
               Open-Meteo
             </a>

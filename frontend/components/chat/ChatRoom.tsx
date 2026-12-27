@@ -1,6 +1,7 @@
 import { latestReply } from "@/lib/chat";
 import type { SavedProfile } from "@/lib/profile";
 import { useChat } from "@/lib/use-chat";
+import { useMoment } from "@/lib/use-moment";
 import { DeliverTo } from "../location/DeliverTo";
 import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
@@ -36,6 +37,7 @@ export function ChatRoom({
   } = useChat(firstMessage);
   const isBusy = isCartBusy || chat.isReplying;
   const isNew = chat.entries.length === 0;
+  const { moment, tagline } = useMoment(profile.city!, isNew);
   const checkout = chat.toConfirm &&
     chat.cart && {
       confirmation: chat.toConfirm,
@@ -75,7 +77,11 @@ export function ChatRoom({
           )}
         </DeliverTo>
         {isNew ? (
-          <Hero name={profile.name.split(" ")[0]} />
+          <Hero
+            name={profile.name.split(" ")[0]}
+            moment={moment}
+            tagline={tagline}
+          />
         ) : (
           <Conversation chat={chat} onSend={send}>
             {checkout && <CheckoutCard {...checkout} />}
@@ -92,7 +98,7 @@ export function ChatRoom({
         {isNew && cartBar}
         {isNew && (
           <div className="px-5 md:px-8">
-            <Suggestions key={profile.city} onPick={send} />
+            <Suggestions moment={moment} onPick={send} />
           </div>
         )}
       </section>

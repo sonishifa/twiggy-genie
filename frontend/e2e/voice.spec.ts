@@ -101,3 +101,32 @@ test("dishes for the moment are shown and start an order", async ({ page }) => {
   await dish.click();
   await expect(page.getByRole("log")).toContainText(`${name} from`);
 });
+
+test("Genie has a new line for the weather on every visit", async ({
+  page,
+}) => {
+  const load = page.waitForResponse("**/api/suggestions");
+  await signUp(page);
+  const { taglines } = await (await load).json();
+  const tagline = page.locator("h1 + p");
+  const shown: string[] = [];
+  for (let visit = 0; visit < 3; visit++) {
+    await expect(tagline).not.toBeEmpty();
+    shown.push(await tagline.innerText());
+    await page.reload();
+  }
+  expect(taglines).toEqual(expect.arrayContaining(shown));
+  expect(shown[1]).not.toBe(shown[0]);
+  expect(shown[2]).not.toBe(shown[1]);
+});
+
+test("the page still works when the moment cannot be loaded", async ({
+  page,
+}) => {
+  await page.route("**/api/suggestions", (route) => route.abort());
+  await signUp(page);
+  await expect(page.locator("h1 + p")).toHaveText("Batao, aaj kya khaoge?");
+  await expect(
+    page.getByRole("button", { name: "My usual, please" }),
+  ).toBeVisible();
+});

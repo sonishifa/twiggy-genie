@@ -13,8 +13,85 @@
   --color-mango: #ffc83a;
   --color-mango-dark: #f5b81c;
   --color-chilli: #b3261e;
+  --color-blush: #f5b3d0;
+  /* The sky behind the greeting. White text must stay readable on each. */
+  --color-dawn: #8d4a9e;
+  --color-day: #7a3a9c;
+  --color-dusk: #a53f74;
+  --color-night: #260a36;
+  --color-moon: #fff3cf;
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
+
+  --animate-appear: appear 0.8s ease-out;
+  --animate-pop: pop 0.5s ease-out backwards;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-blink: blink 5s infinite;
+  --animate-turn: turn 60s linear infinite;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-rain: rain 1.4s linear infinite;
+  --animate-flash: flash 9s infinite;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.8) translateY(1rem);
+    }
+    60% {
+      transform: scale(1.04);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-0.5rem) rotate(2deg);
+    }
+  }
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes drift {
+    50% {
+      transform: translateX(2.5rem);
+    }
+  }
+  @keyframes rain {
+    to {
+      transform: translate(-1.5rem, 24rem);
+    }
+  }
+  @keyframes flash {
+    0%,
+    95%,
+    100% {
+      opacity: 0;
+    }
+    97% {
+      opacity: 0.3;
+    }
+  }
 }
 
 @layer base {
@@ -29,6 +106,15 @@
   h1,
   h2 {
     @apply font-display leading-tight font-bold text-balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
   :focus-visible {

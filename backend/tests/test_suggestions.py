@@ -4,11 +4,11 @@ import pytest
 
 from twiggy.core.meals import MealPeriod, meal_period
 from twiggy.core.suggestions import suggest
-from twiggy.core.weather import Weather, current_weather
+from twiggy.core.weather import current_weather
 from twiggy.models import Dish
 
 IST = timedelta(hours=5, minutes=30)
-RAIN = {"temperature_2m": 22.0, "weather_code": 61}
+RAIN = {"temperature_2m": 22.0, "weather_code": 61, "is_day": 1}
 
 
 def at_ist(hour, minute=0):
@@ -34,14 +34,41 @@ def test_meal_periods_change_on_the_hour_in_india(hour, minute, period):
     assert meal_period(at_ist(hour, minute)) == MealPeriod(period)
 
 
+DECEMBER, JUNE = datetime(2026, 12, 26, tzinfo=UTC), datetime(2026, 6, 26, tzinfo=UTC)
+
+
 @pytest.mark.parametrize(
-    ("temperature", "code", "feels"),
-    [(22, 61, "rainy"), (35, 95, "rainy"), (36, 0, "hot"), (12, 3, "cold"), (25, 1, "pleasant")],
+    ("day", "temperature", "code", "feels"),
+    [
+        (JUNE, 22, 61, "rainy"),
+        (JUNE, 35, 95, "rainy"),
+        (DECEMBER, 12, 53, "rainy"),
+        (JUNE, 36, 0, "hot"),
+        (DECEMBER, 12, 3, "cold"),
+        (DECEMBER, 25, 1, "cool"),
+        (DECEMBER, 26, 1, "pleasant"),
+        (JUNE, 25, 1, "pleasant"),
+    ],
 )
-def test_weather_is_reduced_to_what_matters_for_food(forecast, temperature, code, feels):
+def test_weather_feels_as_the_temperature_and_season_say(
+    forecast, clock, day, temperature, code, feels
+):
+    clock.now = day
     forecast.side_effect = None
-    forecast.return_value = {"temperature_2m": temperature, "weather_code": code}
-    assert current_weather("Pune") == Weather(temperature=temperature, feels=feels)
+    forecast.return_value = RAIN | {"temperature_2m": temperature, "weather_code": code}
+    weather = current_weather("Pune")
+    assert weather and weather.feels == feels
+
+
+@pytest.mark.parametrize(
+    ("code", "sky"),
+    [(0, "clear"), (1, "clear"), (3, "cloudy"), (45, "foggy"), (61, "rainy"), (95, "stormy")],
+)
+def test_the_sky_is_what_can_be_seen(forecast, code, sky):
+    forecast.side_effect = None
+    forecast.return_value = RAIN | {"weather_code": code, "is_day": 0}
+    weather = current_weather("Pune")
+    assert weather and weather.sky == sky and not weather.is_day
 
 
 def test_weather_is_asked_for_once_every_half_hour_per_city(forecast, clock):

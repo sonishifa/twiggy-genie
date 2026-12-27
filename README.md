@@ -82,6 +82,8 @@ Cursor and other clients that read an `mcpServers` file:
 - **Follow the delivery** on a live map, from the kitchen to the door.
 - **See new dishes picked for your taste**, each with its reason, such as "Because you liked Kadai
   Paneer". They come from your own past orders and always fit your diet, allergies and budget.
+- **See the real sky** over your city on the home page: sun, rain, fog or stars, with Genie dressed for
+  it and a new line each time.
 - **Get suggestions** that suit the time of day and the weather, or ask for "my usual".
 
 ## Results

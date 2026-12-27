@@ -44,4 +44,4 @@ maps._fetch_route = lambda origin, destination: [
     [origin[0], destination[1]],
     list(destination),
 ]
-weather._fetch = lambda city: {"temperature_2m": 22, "weather_code": 61}
+weather._fetch = lambda city: {"temperature_2m": 22, "weather_code": 61, "is_day": 1}

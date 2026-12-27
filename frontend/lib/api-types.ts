@@ -759,6 +759,8 @@ export interface components {
       /** Budget */
       budget?: number | null;
     };
+    /** @enum {string} */
+    Feels: "rainy" | "hot" | "cold" | "cool" | "pleasant";
     /** GroupInvite */
     GroupInvite: {
       /** Code */
@@ -1153,6 +1155,8 @@ export interface components {
       /** Name */
       name: string;
     };
+    /** @enum {string} */
+    Sky: "clear" | "cloudy" | "foggy" | "rainy" | "stormy";
     /**
      * Step
      * @description The order statuses, with what the rider does in between.
@@ -1187,6 +1191,8 @@ export interface components {
       dishes: components["schemas"]["SuggestedDish"][];
       /** Picked */
       picked: components["schemas"]["PickedDish"][];
+      /** Taglines */
+      taglines: string[];
     };
     /** TokenResponse */
     TokenResponse: {
@@ -1215,11 +1221,10 @@ export interface components {
     Weather: {
       /** Temperature */
       temperature: number;
-      /**
-       * Feels
-       * @enum {string}
-       */
-      feels: "rainy" | "hot" | "cold" | "pleasant";
+      feels: components["schemas"]["Feels"];
+      sky: components["schemas"]["Sky"];
+      /** Is Day */
+      is_day: boolean;
     };
   };
   responses: never;
@@ -2375,6 +2380,9 @@ export const dietValues: ReadonlyArray<
 export const evalProfileCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EvalProfile"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const feelsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Feels"]
+> = ["rainy", "hot", "cold", "cool", "pleasant"];
 export const locationCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Location"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
@@ -2390,6 +2398,9 @@ export const placeResultStatusValues: ReadonlyArray<
 export const profileDataCityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ProfileData"]["city"]
 > = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const skyValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Sky"]
+> = ["clear", "cloudy", "foggy", "rainy", "stormy"];
 export const stepValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Step"]
 > = [
@@ -2401,6 +2412,3 @@ export const stepValues: ReadonlyArray<
   "ON_THE_WAY",
   "DELIVERED",
 ];
-export const weatherFeelsValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Weather"]["feels"]
-> = ["rainy", "hot", "cold", "pleasant"];

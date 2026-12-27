@@ -339,7 +339,7 @@ def test_only_our_site_can_chat_from_a_browser(monkeypatch, origin, allowed):
 def test_the_model_knows_the_time_and_weather(script, chat, clock, forecast):
     clock.now = clock.now.replace(hour=14)
     forecast.side_effect = None
-    forecast.return_value = {"temperature_2m": 19.6, "weather_code": 63}
+    forecast.return_value = {"temperature_2m": 19.6, "weather_code": 63, "is_day": 1}
     llm = script("Hi.")
     chat(city="Pune").send("hello")
     instructions = llm.requests[0][0]["content"]

@@ -13,8 +13,12 @@ type DishTilesProps = {
 export function DishTiles({ label, dishes, isBusy, onPick }: DishTilesProps) {
   return (
     <ul aria-label={label} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {dishes.map((dish) => (
-        <li key={dish.dish_id}>
+      {dishes.map((dish, index) => (
+        <li
+          key={dish.dish_id}
+          style={{ animationDelay: `${index * 80}ms` }}
+          className="animate-pop"
+        >
           <DishTile
             dish={dish}
             isBusy={isBusy}

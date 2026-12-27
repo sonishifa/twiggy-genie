@@ -14,9 +14,11 @@ _FOR_MEAL = {
     MealPeriod.DINNER: ["Biryani", "Dal Makhani", "Paneer", "Butter Chicken", "Curry", "Khichdi"],
     MealPeriod.LATE_NIGHT: ["Brownie", "Gulab Jamun", "Noodles", "Fried Rice", "Kathi Roll"],
 }
+_WARMING = ["Dal Makhani", "Rogan Josh", "Gulab Jamun", "Khichdi"]
 _FOR_WEATHER = {
     "rainy": ["Pav Bhaji", "Vada Pav", "Chilli Paneer", "Manchurian"],
-    "cold": ["Dal Makhani", "Rogan Josh", "Gulab Jamun", "Khichdi"],
+    "cold": _WARMING,
+    "cool": _WARMING,
     "hot": ["Fruit Custard", "Salad", "Rasmalai", "Sprouts Chaat"],
     "pleasant": [],
 }

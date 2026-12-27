@@ -9,6 +9,7 @@ from twiggy.core.catalogue import allowed_dishes, suggested_dish
 from twiggy.core.meals import MealPeriod
 from twiggy.core.moment import Moment, current_moment
 from twiggy.core.recommendations import recommend
+from twiggy.core.taglines import taglines
 from twiggy.core.text import dish_kind
 from twiggy.core.views import PickedDish, SuggestedDish
 from twiggy.core.weather import Weather
@@ -23,6 +24,7 @@ class Suggestions(BaseModel):
     dishes: list[SuggestedDish]
     # From past orders, so empty for someone new.
     picked: list[PickedDish]
+    taglines: list[str]
 
 
 def suggest(session: Session, user: User) -> Suggestions:
@@ -30,16 +32,14 @@ def suggest(session: Session, user: User) -> Suggestions:
     moment = current_moment(profile.city)
     picked = recommend(session, user)
     already_shown = {dish_kind(dish.name) for dish in picked}
-    others = [
-        dish
-        for dish in allowed_dishes(session, profile)
-        if dish_kind(dish.name) not in already_shown
-    ]
+    allowed = allowed_dishes(session, profile)
+    others = [dish for dish in allowed if dish_kind(dish.name) not in already_shown]
     return Suggestions(
         period=moment.period,
         weather=moment.weather,
         dishes=[suggested_dish(dish, profile) for dish in _choose(others, moment)],
         picked=picked,
+        taglines=taglines(moment, {dish_kind(dish.name) for dish in allowed}),
     )
 
 
