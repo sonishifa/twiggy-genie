@@ -4,7 +4,7 @@ import { NavLink } from "@/components/NavLink";
 export default function SignedInLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="bg-jamun text-white shadow-[0_1px_0] shadow-jamun">
+      <header className="bg-jamun text-white shadow-[0_0.0625rem_0] shadow-jamun">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-2">
           <Logo href="/chat" />
           <nav

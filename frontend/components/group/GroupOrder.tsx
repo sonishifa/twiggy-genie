@@ -43,7 +43,7 @@ export function GroupOrder({ code }: { code: string }) {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-8 pb-16">
-      <h1 className="text-4xl">
+      <h1 className="text-title">
         {host} is ordering{restaurant && ` from ${restaurant}`}
       </h1>
       <ErrorMessage>{error}</ErrorMessage>

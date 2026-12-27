@@ -6,6 +6,7 @@ const STAGES = {
   DELIVERED: "Delivered",
 };
 
+/** Narrow screens have room to name only the current stage. */
 export function OrderStatus({ status }: { status: string }) {
   if (status === "CANCELLED")
     return <p className="font-semibold text-chilli">Cancelled</p>;
@@ -20,7 +21,13 @@ export function OrderStatus({ status }: { status: string }) {
           aria-current={index === current ? "step" : undefined}
           className={`border-t-4 pt-1.5 ${index <= current ? "border-jamun" : "border-line text-muted"} ${index === current ? "font-semibold" : ""}`}
         >
-          {label}
+          <span
+            className={
+              index === current ? "whitespace-nowrap" : "max-[24rem]:sr-only"
+            }
+          >
+            {label}
+          </span>
         </li>
       ))}
     </ol>

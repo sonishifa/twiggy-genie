@@ -25,7 +25,7 @@ export default function HomePage() {
       <section className="rounded-b-[2.5rem] bg-jamun text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-8 pb-14 md:grid-cols-2 md:items-center md:pt-12 md:pb-20">
           <div>
-            <h1 className="text-6xl leading-none font-extrabold md:text-7xl">
+            <h1 className="text-display leading-none font-extrabold">
               Bhookh lagi? Just say it.
             </h1>
             <p className="mt-5 max-w-md text-lg">

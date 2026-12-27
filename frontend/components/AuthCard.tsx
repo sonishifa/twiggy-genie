@@ -17,7 +17,7 @@ export function AuthCard({ title, intro, children, other }: AuthCardProps) {
       <section className="mx-auto -mt-40 max-w-md px-5 pb-10">
         <Genie className="mx-auto h-24" />
         <div className="-mt-4 rounded-3xl bg-card p-6 shadow-lg shadow-jamun/10 sm:p-8">
-          <h1 className="text-4xl">{title}</h1>
+          <h1 className="text-title">{title}</h1>
           <p className="mt-1 mb-6 text-muted">{intro}</p>
           {children}
           <p className="mt-6 text-muted">

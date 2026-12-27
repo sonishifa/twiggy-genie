@@ -57,7 +57,7 @@ export function ChatRoom({
       {chat.celebrating && <Confetti key={chat.celebrating} />}
       <section
         aria-label="Chat with Genie"
-        className={`-mx-5 -mt-6 flex min-h-0 flex-col md:mx-0 md:mt-0 md:h-full md:overflow-y-auto md:rounded-3xl md:bg-card md:shadow-lg md:shadow-jamun/10 ${isNew ? "" : "h-[calc(100dvh-7.75rem)]"}`}
+        className={`@container -mx-5 -mt-6 flex min-h-0 flex-col md:mx-0 md:mt-0 md:h-full md:overflow-y-auto md:rounded-3xl md:bg-card md:shadow-lg md:shadow-jamun/10 ${isNew ? "" : "h-[calc(100dvh-7.75rem)]"}`}
       >
         <DeliverTo
           profile={profile}
@@ -90,7 +90,9 @@ export function ChatRoom({
           </Conversation>
         )}
         {!isNew && cartBar}
-        <div className={`px-5 pb-3 md:px-8 ${isNew ? "-mt-7" : "pt-2"}`}>
+        <div
+          className={`relative px-5 pb-3 md:px-8 ${isNew ? "-mt-7" : "pt-2"}`}
+        >
           <Composer
             isBusy={chat.isReplying}
             latestReply={latestReply(chat)}

@@ -9,5 +9,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/chat/:path*", "/orders/:path*", "/profile/:path*"],
+  matcher: [
+    "/chat/:path*",
+    "/orders/:path*",
+    "/foodie/:path*",
+    "/profile/:path*",
+  ],
 };

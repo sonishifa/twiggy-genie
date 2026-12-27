@@ -12,10 +12,10 @@ type HeroProps = {
 
 export function Hero({ name, moment, tagline }: HeroProps) {
   return (
-    <div className="relative isolate flex items-end justify-between gap-8 rounded-b-[2.5rem] bg-jamun px-5 pt-8 pb-14 text-white md:gap-16 md:px-8">
+    <div className="relative isolate flex items-end justify-between gap-[8cqi] rounded-b-[2.5rem] bg-jamun px-5 pt-8 pb-14 text-white md:px-8">
       {moment && <Sky moment={moment} />}
       <div className="pb-2">
-        <h1 className="text-[2.75rem] leading-none font-extrabold md:text-6xl">
+        <h1 className="text-hero leading-none font-extrabold">
           Bhookh lagi, {name}?
         </h1>
         <p className="mt-2 min-h-14 text-lg leading-7">
@@ -28,7 +28,7 @@ export function Hero({ name, moment, tagline }: HeroProps) {
         )}
         <Genie
           outfit={moment && outfitFor(moment)}
-          className="h-32 animate-float overflow-visible md:h-44"
+          className="h-[min(33cqi,11rem)] animate-float overflow-visible"
         />
       </div>
     </div>

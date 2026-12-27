@@ -2,14 +2,29 @@ import { expect, test } from "@playwright/test";
 import { PASSWORD, signUp } from "./sign-up";
 
 test("logged-out visitors are sent to log in", async ({ page, context }) => {
-  await page.goto("/profile");
-  await expect(page).toHaveURL("/login");
+  for (const path of ["/chat", "/orders", "/foodie", "/profile"]) {
+    const answer = await page.request.get(path, { maxRedirects: 0 });
+    expect(answer.status(), path).toBe(307);
+    expect(answer.headers().location, path).toBe("/login");
+  }
 
   await context.addCookies([
     { name: "twiggy_session", value: "expired", url: "http://localhost:3100" },
   ]);
   await page.goto("/profile");
   await expect(page).toHaveURL("/login");
+});
+
+test("other websites cannot show the app inside their own page", async ({
+  request,
+}) => {
+  const headers = (await request.get("/login")).headers();
+  expect(headers).toMatchObject({
+    "content-security-policy": "frame-ancestors 'none'",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+  });
+  expect(headers).not.toHaveProperty("x-powered-by");
 });
 
 test("scripts on the page cannot read the session", async ({

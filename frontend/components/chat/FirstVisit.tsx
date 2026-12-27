@@ -38,7 +38,7 @@ export function FirstVisit({
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <div className="flex items-end gap-3">
         <Genie className="h-24 shrink-0" />
-        <h1 className="pb-3 text-4xl">Hi {profile.name}!</h1>
+        <h1 className="pb-3 text-title">Hi {profile.name}!</h1>
       </div>
       {message && <UserMessage text={message} />}
       <form
