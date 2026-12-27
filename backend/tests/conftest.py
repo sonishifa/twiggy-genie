@@ -149,6 +149,14 @@ def forecast(monkeypatch):
     return fetch
 
 
+@pytest.fixture(autouse=True)
+def backup_forecast(monkeypatch):
+    """Replaces the weather service asked when the first one fails."""
+    fetch = Mock(side_effect=httpx2.ConnectError("no network in tests"))
+    monkeypatch.setattr(weather, "_fetch_backup", fetch)
+    return fetch
+
+
 @pytest.fixture(autouse=True, name="maps")
 def map_services(monkeypatch):
     """Replaces the address and road services. Set a return value or error as needed."""

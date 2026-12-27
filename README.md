@@ -183,6 +183,7 @@ The browser tests start their own servers and use a scripted AI model, so they n
 - Maps and addresses: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, with
   address lookup by Nominatim and roads by OSRM. They receive the coordinates of the delivery pin and
   restaurant, and no name or account details.
-- Weather: [Open-Meteo](https://open-meteo.com), which receives only the city centre.
+- Weather: [Open-Meteo](https://open-meteo.com), or [MET Norway](https://api.met.no) when it does not
+  answer. They receive only the city centre.
 - Dish cartoons: drawn in code for this project by `frontend/scripts/draw-dishes.mjs`.
 - Restaurants and dishes: the dataset supplied with the assignment, in `data/`.

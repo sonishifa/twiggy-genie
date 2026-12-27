@@ -6,6 +6,7 @@ const COOL_DAY = {
   feels: "cool",
   sky: "clear",
   is_day: true,
+  source: "Open-Meteo",
 } as const;
 
 function moment(changes: Partial<Moment>): Moment {

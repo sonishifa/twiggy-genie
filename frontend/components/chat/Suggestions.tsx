@@ -52,6 +52,11 @@ export function Suggestions({ moment, onPick }: SuggestionsProps) {
   );
 }
 
+const WEATHER_LINKS = {
+  "Open-Meteo": "https://open-meteo.com",
+  "MET Norway": "https://api.met.no",
+};
+
 function MomentDishes({
   moment: { period, weather, dishes },
   onPick,
@@ -69,8 +74,8 @@ function MomentDishes({
             {weather.feels !== "pleasant" &&
               ` on a ${weather.feels} ${weather.is_day ? "day" : "night"}`}{" "}
             · {Math.round(weather.temperature)}°C,{" "}
-            <a href="https://open-meteo.com" className="underline">
-              Open-Meteo
+            <a href={WEATHER_LINKS[weather.source]} className="underline">
+              {weather.source}
             </a>
           </>
         )}

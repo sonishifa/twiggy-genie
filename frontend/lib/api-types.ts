@@ -1256,6 +1256,11 @@ export interface components {
       sky: components["schemas"]["Sky"];
       /** Is Day */
       is_day: boolean;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "Open-Meteo" | "MET Norway";
     };
   };
   responses: never;
@@ -2463,3 +2468,6 @@ export const stepValues: ReadonlyArray<
   "ON_THE_WAY",
   "DELIVERED",
 ];
+export const weatherSourceValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Weather"]["source"]
+> = ["Open-Meteo", "MET Norway"];

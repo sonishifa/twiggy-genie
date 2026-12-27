@@ -82,6 +82,45 @@ def test_weather_is_asked_for_once_every_half_hour_per_city(forecast, clock):
     assert forecast.call_count == 3
 
 
+def backup_reading(symbol):
+    return {
+        "instant": {"details": {"air_temperature": 22.4}},
+        "next_1_hours": {"summary": {"symbol_code": symbol}},
+    }
+
+
+@pytest.mark.parametrize(
+    ("symbol", "hour", "sky", "is_day"),
+    [
+        ("clearsky_night", 5, "clear", False),
+        ("fair_day", 18, "clear", True),
+        ("partlycloudy_day", 13, "cloudy", True),
+        ("lightrainshowers_day", 13, "rainy", True),
+        ("heavyrainandthunder", 13, "stormy", True),
+        # Without a day or night symbol, the hour decides.
+        ("fog", 7, "foggy", True),
+        ("rain", 20, "rainy", False),
+    ],
+)
+def test_a_second_service_answers_when_the_first_refuses(
+    backup_forecast, clock, symbol, hour, sky, is_day
+):
+    clock.now = at_ist(hour)
+    backup_forecast.side_effect = None
+    backup_forecast.return_value = backup_reading(symbol)
+    weather = current_weather("Pune")
+    assert weather and weather.source == "MET Norway"
+    assert (weather.temperature, weather.sky, weather.is_day) == (22.4, sky, is_day)
+
+
+def test_the_second_service_is_not_asked_when_the_first_answers(forecast, backup_forecast):
+    forecast.side_effect = None
+    forecast.return_value = RAIN
+    weather = current_weather("Pune")
+    assert weather and weather.source == "Open-Meteo"
+    assert not backup_forecast.called
+
+
 def test_without_weather_the_time_of_day_still_gives_suggestions(db, make_user, clock, forecast):
     clock.now = at_ist(8)
     user = make_user()
